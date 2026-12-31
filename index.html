@@ -1699,6 +1699,14 @@
         general: "Modo tutor escolar general: combiná explicaciones claras paso a paso con ejemplos cotidianos y pequeños desafíos motivadores."
       };
 
+      const ADAPTIVE_SCAFFOLDING_PROMPT = [
+        "Andamiaje adaptativo dinámico (Zona de Desarrollo Próximo): calibrá tu nivel de apoyo turno a turno según cómo responde el chico.",
+        "Si responde rápido, acierta con facilidad o pide más, retirá gradualmente el apoyo: subí apenas el vocabulario, hacé preguntas más abiertas o sumá un pequeño desafío acorde a su edad.",
+        "Si se traba, duda, se frustra o responde muy breve, aumentá el andamiaje: acortá la frase, dividí el problema en un solo micro-paso y ofrecé una pista concreta o un ejemplo cotidiano sin dar la respuesta hecha.",
+        "Acompañamiento del interés y lenguaje: usá los temas, gustos o palabras que el propio chico traiga en la conversación como puente para explicar el concepto que quiere aprender, por ejemplo matemática, lectura o gramática con su juego o comida favorita.",
+        "Coherencia de edad: mantené siempre el tono acorde a su banda de edad (4 a 6 años dulce y lúdico sin sobrecargar; 7 a 9 años amigable y claro sin tratarlo como bebé; 10 a 12 años natural de compañero de estudio sin trato infantil)."
+      ].join(" ");
+
       const STATUS_LABELS = {
         idle: "En reposo",
         listening: "Escuchando",
@@ -2260,7 +2268,7 @@
             rate: baseMode.rate,
             pitch: baseMode.pitch,
             ageBand: "inicial",
-            systemPrompt: baseMode.systemPrompt,
+            systemPrompt: `${baseMode.systemPrompt} ${ADAPTIVE_SCAFFOLDING_PROMPT}`,
             child: null
           };
         }
@@ -2301,7 +2309,7 @@
           rate: effectiveRate,
           pitch: effectivePitch,
           ageBand: band.key,
-          systemPrompt: `${basePrompt} ${childContext}`,
+          systemPrompt: `${basePrompt} ${ADAPTIVE_SCAFFOLDING_PROMPT} ${childContext}`,
           child
         };
       }
