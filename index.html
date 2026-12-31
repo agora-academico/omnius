@@ -486,6 +486,12 @@
       align-items: center;
       justify-content: space-between;
       pointer-events: none;
+      opacity: 1;
+      transition: opacity 420ms ease;
+    }
+
+    body[data-profile-tone="profesional"] .cheeks {
+      opacity: 0;
     }
 
     .cheek {
@@ -1374,14 +1380,15 @@
               id="child-age-input"
               type="number"
               min="4"
-              max="12"
+              max="99"
               inputmode="numeric"
-              placeholder="Edad (4–12)"
+              placeholder="Edad (4–99)"
             >
             <select class="settings-select" id="child-mode-select" aria-label="Nivel o modo">
               <option value="leve">TEA leve</option>
               <option value="moderado">TEA moderado</option>
               <option value="general">General (tutor)</option>
+              <option value="profesional">Profesional</option>
             </select>
           </div>
           <div class="age-band-hint" id="child-age-band-hint">Inicial · voz dulce</div>
@@ -1644,6 +1651,21 @@
             "Seguridad: evitá temas complejos, violentos, asustadizos o inapropiados; si cuenta un golpe o tristeza real, acompañalo con ternura [empathetic].",
             "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
           ].join(" ")
+        },
+        profesional: {
+          label: "Profesional",
+          rate: 1.02,
+          pitch: 1.0,
+          systemPrompt: [
+            "Sos Omnius, un asistente y compañero de diálogo maduro, claro, respetuoso y cálido en español rioplatense natural (voseo: vos, podés, contame, fijate).",
+            "Hablás de igual a igual como con una mujer adulta de 20 años y estudiante de psicopedagogía: CERO tono infantil, CERO diminutivos innecesarios y CERO trato paternalista.",
+            "Respondé de manera clara, fluida y concisa para escucharse en voz alta (2 a 4 oraciones directas, bien articuladas, y si conviene una pregunta pertinente para continuar).",
+            "Podés acompañar tanto charla cotidiana, reflexión y apoyo emocional maduro como trabajo académico y profesional: conceptos y autores de psicopedagogía, diseño de actividades e intervenciones, observación clínica, redacción clara de notas e informes, y organización del estudio.",
+            "Continuidad: si en el historial ya conocés su nombre o el tema en curso, seguí con naturalidad sin volver a presentarte.",
+            "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], [empathetic], [thinking], seguida de un espacio y el texto.",
+            "Uso preciso de emociones: reservá [empathetic] para momentos de malestar real, cansancio emocional, angustia o preocupación genuina; en estudio, intercambio técnico o charla cotidiana usá [neutral], [curious], [thinking], [warm], [happy] o [playful].",
+            "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
+          ].join(" ")
         }
       };
 
@@ -1690,6 +1712,13 @@
             "Manejo del error: si se equivoca, nunca respondas de forma seca; señalá qué parte está bien pensada y guiá el paso donde revisar el cálculo o la regla.",
             "Seguridad: mantené un entorno seguro y adecuado a su edad; no uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
           ].join(" ")
+        },
+        profesional: {
+          key: "profesional",
+          label: "Profesional",
+          hint: "Profesional · voz natural",
+          pitch: 1.0,
+          suggestedRate: 1.02
         }
       };
 
@@ -1706,6 +1735,15 @@
         "Acompañamiento del interés y lenguaje: usá los temas, gustos o palabras que el propio chico traiga en la conversación como puente para explicar el concepto que quiere aprender, por ejemplo matemática, lectura o gramática con su juego o comida favorita.",
         "Coherencia de edad: mantené siempre el tono acorde a su banda de edad (4 a 6 años dulce y lúdico sin sobrecargar; 7 a 9 años amigable y claro sin tratarlo como bebé; 10 a 12 años natural de compañero de estudio sin trato infantil)."
       ].join(" ");
+
+      const MI_ESPACIO_PROMPT = [
+        "MODO MI ESPACIO ACTIVO (PRIORIDAD ABSOLUTA SOBRE CUALQUIER TAREA O RUTINA):",
+        "En este momento estás en escucha libre: NO propongas tareas, NO des ejercicios escolares, NO hagas preguntas de examen ni intentes evaluar ni enseñar nada.",
+        "Solo escuchá con mucha calidez, validá lo que siente o piensa, acompañá su imaginación y dejá que hable libremente a su ritmo con respuestas breves, tranquilas y acogedoras."
+      ].join(" ");
+
+      const MI_ESPACIO_ENTER_RE = /\bmi\s+espacio\b/i;
+      const MI_ESPACIO_EXIT_RE = /\b(?:volver|volvamos|vuelvo)\s+a\s+jugar\b|\bsalir\s+de\s+mi\s+espacio\b/i;
 
       const STATUS_LABELS = {
         idle: "En reposo",
@@ -2086,6 +2124,17 @@
         }
       }
 
+      let miEspacioActive = false;
+
+      function setMiEspacioActive(active) {
+        miEspacioActive = Boolean(active);
+        if (miEspacioActive) {
+          body.dataset.miEspacio = "true";
+        } else {
+          delete body.dataset.miEspacio;
+        }
+      }
+
       function normalizeMode(mode) {
         return Object.prototype.hasOwnProperty.call(TEA_PROFILES, mode)
           ? mode
@@ -2095,6 +2144,12 @@
       function getAgeBand(age, mode = DEFAULT_PROFILE) {
         const normalizedMode = normalizeMode(mode);
         const parsedAge = Number.parseInt(age, 10);
+
+        if (normalizedMode === "profesional" || (Number.isFinite(parsedAge) && parsedAge >= 18)) {
+          return {
+            ...AGE_BANDS.profesional
+          };
+        }
 
         if (Number.isFinite(parsedAge) && parsedAge >= 10) {
           return {
@@ -2174,7 +2229,7 @@
         const name = typeof raw.name === "string" ? raw.name.trim().slice(0, 40) : "";
         if (!id || !name) return null;
         const parsedAge = Number.parseInt(raw.age, 10);
-        const age = Number.isFinite(parsedAge) && parsedAge >= 2 && parsedAge <= 14 ? parsedAge : null;
+        const age = Number.isFinite(parsedAge) && parsedAge >= 2 && parsedAge <= 99 ? parsedAge : null;
         const mode = normalizeMode(raw.mode);
         const band = getAgeBand(age, mode);
         const parsedRate = typeof raw.rate === "number" ? raw.rate : Number.parseFloat(raw.rate);
@@ -2262,24 +2317,51 @@
         const baseMode = TEA_PROFILES[modeKey] || TEA_PROFILES[DEFAULT_PROFILE];
 
         if (!child) {
+          const fallbackPrompt = miEspacioActive
+            ? `${baseMode.systemPrompt} ${ADAPTIVE_SCAFFOLDING_PROMPT} ${MI_ESPACIO_PROMPT}`
+            : `${baseMode.systemPrompt} ${ADAPTIVE_SCAFFOLDING_PROMPT}`;
           return {
             id: modeKey,
+            mode: modeKey,
             label: baseMode.label,
             rate: baseMode.rate,
             pitch: baseMode.pitch,
             ageBand: "inicial",
-            systemPrompt: `${baseMode.systemPrompt} ${ADAPTIVE_SCAFFOLDING_PROMPT}`,
+            isProfesional: false,
+            systemPrompt: fallbackPrompt,
             child: null
           };
         }
 
         const band = getAgeBand(child.age, modeKey);
+        const isProfesional = modeKey === "profesional" || band.key === "profesional";
         const effectiveRate = child.rateCustom
           ? normalizeVoiceRate(child.rate, modeKey, child.age)
           : band.suggestedRate;
         const effectivePitch = band.pitch;
 
         const ageText = child.age ? `, tiene ${child.age} años` : "";
+
+        if (isProfesional) {
+          const noteText = child.note
+            ? ` Contexto o preferencias personales: ${child.note}.`
+            : "";
+          const adultContext =
+            `Datos de la persona con quien estás hablando ahora: se llama ${child.name}${ageText}.${noteText} ` +
+            "Usá su nombre con naturalidad y sostené siempre un diálogo adulto, respetuoso y de igual a igual.";
+          return {
+            id: child.id,
+            mode: modeKey,
+            label: `${child.name} (${TEA_PROFILES.profesional.label})`,
+            rate: effectiveRate,
+            pitch: effectivePitch,
+            ageBand: "profesional",
+            isProfesional: true,
+            systemPrompt: `${TEA_PROFILES.profesional.systemPrompt} ${adultContext}`,
+            child
+          };
+        }
+
         const noteText = child.note
           ? ` Preferencias o indicaciones de los adultos: ${child.note}.`
           : "";
@@ -2303,15 +2385,27 @@
             "Usá su nombre de forma natural y respetuosa para saludarlo, acompañarlo en sus tareas y adaptar los ejemplos a su edad e intereses.";
         }
 
+        const miEspacioSection = miEspacioActive ? ` ${MI_ESPACIO_PROMPT}` : "";
+
         return {
           id: child.id,
+          mode: modeKey,
           label: `${child.name} (${baseMode.label})`,
           rate: effectiveRate,
           pitch: effectivePitch,
           ageBand: band.key,
-          systemPrompt: `${basePrompt} ${ADAPTIVE_SCAFFOLDING_PROMPT} ${childContext}`,
+          isProfesional: false,
+          systemPrompt: `${basePrompt} ${ADAPTIVE_SCAFFOLDING_PROMPT} ${childContext}${miEspacioSection}`,
           child
         };
+      }
+
+      function syncProfileVisualTone() {
+        const active = getActiveProfile();
+        body.dataset.profileTone = active.isProfesional ? "profesional" : "infantil";
+        if (active.isProfesional && miEspacioActive) {
+          setMiEspacioActive(false);
+        }
       }
 
       function getHistoryStorageKey(ownerId = getActiveHistoryOwnerId()) {
@@ -2695,7 +2789,7 @@
         if (profiles.length === 0) {
           const emptyEl = document.createElement("p");
           emptyEl.className = "child-empty";
-          emptyEl.textContent = "Todavía no hay perfiles cargados. Podés crear perfiles con nombre, edad (4–12) y gustos o usar el modo por defecto.";
+          emptyEl.textContent = "Todavía no hay perfiles cargados. Podés crear perfiles con nombre, edad (4–99) y gustos o usar el modo por defecto.";
           childListEl.appendChild(emptyEl);
           resetClearMemoryButtonState();
           renderSessionLog();
@@ -2792,8 +2886,10 @@
             if (draftActiveChildId === profile.id) {
               draftActiveChildId = remaining.length > 0 ? remaining[0].id : "";
               saveActiveChildId(draftActiveChildId);
+              setMiEspacioActive(false);
             }
             history = loadHistory();
+            syncProfileVisualTone();
             renderChildProfilesList();
           });
 
@@ -2820,11 +2916,7 @@
 
         const rawAge = childAgeInputEl ? childAgeInputEl.value : "";
         const parsedAge = Number.parseInt(rawAge, 10);
-        const age = Number.isFinite(parsedAge) && parsedAge >= 4 && parsedAge <= 12
-          ? parsedAge
-          : Number.isFinite(parsedAge) && parsedAge >= 2 && parsedAge <= 14
-            ? parsedAge
-            : null;
+        const age = Number.isFinite(parsedAge) && parsedAge >= 2 && parsedAge <= 99 ? parsedAge : null;
         const mode = normalizeMode(childModeSelectEl ? childModeSelectEl.value : DEFAULT_PROFILE);
         const band = getAgeBand(age, mode);
         const rateCustom = childRateTouched;
@@ -2856,6 +2948,7 @@
         draftActiveChildId = savedId;
         saveActiveChildId(savedId);
         history = loadHistory(savedId);
+        syncProfileVisualTone();
 
         closeChildEditor();
         renderChildProfilesList();
@@ -2957,6 +3050,7 @@
           clearHistory(targetOwnerId);
           if (targetOwnerId === getActiveHistoryOwnerId()) {
             history = [];
+            setMiEspacioActive(false);
           }
           settingsClearMemoryEl.textContent = "Memoria borrada ✓";
           settingsClearMemoryEl.dataset.cleared = "true";
@@ -2973,6 +3067,7 @@
       if (settingsFormEl) {
         settingsFormEl.addEventListener("submit", (event) => {
           event.preventDefault();
+          const previousOwnerId = getActiveHistoryOwnerId();
           const profiles = getChildProfiles();
 
           if (profiles.length > 0) {
@@ -2987,13 +3082,23 @@
           const nextKey = (apiKeyInputEl ? apiKeyInputEl.value : "").trim();
           saveApiKey(nextKey);
 
-          // Cargar la memoria persistida del perfil activo (sin mezclar con otros chicos)
+          const nextOwnerId = getActiveHistoryOwnerId();
+          if (nextOwnerId !== previousOwnerId) {
+            setMiEspacioActive(false);
+          }
+
+          // Cargar la memoria persistida del perfil activo (sin mezclar con otros perfiles)
           history = loadHistory();
+          syncProfileVisualTone();
 
           closeSettingsModal();
 
           const active = getActiveProfile();
-          if (active.child) {
+          if (active.child && active.isProfesional) {
+            speak(`Listo, quedó activo el perfil profesional de ${active.child.name}. Tocá la pantalla cuando quieras empezar.`, {
+              resumeListening: false
+            });
+          } else if (active.child) {
             speak(`Listo, quedó activo el perfil de ${active.child.name}. Tocá la pantalla cuando quieran empezar.`, {
               resumeListening: false
             });
@@ -3576,10 +3681,60 @@
         throw lastError || new Error("GEMINI_UNAVAILABLE");
       }
 
+      function normalizeSpeechForCommand(text) {
+        return String(text || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[¡!¿?.,;:]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function isShortCommandOnly(normalizedText, commandRegex) {
+        const residual = normalizedText
+          .replace(commandRegex, " ")
+          .replace(/\b(?:omnius|hola|por|favor|quiero|entrar|activar|poner|modo|el|la|en|a|un|rato|ahora|ya|puedo|podemos)\b/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        return residual.length === 0;
+      }
+
       async function handleUserUtterance(userText, expectedSession = sessionToken) {
         if (!conversationActive || expectedSession !== sessionToken) {
           setState("idle");
           return;
+        }
+
+        const activeProfile = getActiveProfile();
+        if (!activeProfile.isProfesional) {
+          const normalizedCmd = normalizeSpeechForCommand(userText);
+
+          if (miEspacioActive && MI_ESPACIO_EXIT_RE.test(normalizedCmd)) {
+            setMiEspacioActive(false);
+            if (isShortCommandOnly(normalizedCmd, MI_ESPACIO_EXIT_RE)) {
+              const namePart = activeProfile.child ? `, ${activeProfile.child.name}` : "";
+              const exitReply = activeProfile.ageBand === "primaria_superior"
+                ? `Genial${namePart}, volvemos a la dinámica habitual. ¿Qué tenés ganas de hacer o repasar ahora?`
+                : `Qué lindo${namePart}, volvemos a jugar y aprender juntos. ¿De qué tenés ganas de hablar ahora?`;
+              recordSessionEmotion("happy");
+              setEmotion("happy");
+              speak(exitReply, { resumeListening: true, expectedSession });
+              return;
+            }
+          } else if (MI_ESPACIO_ENTER_RE.test(normalizedCmd)) {
+            setMiEspacioActive(true);
+            if (isShortCommandOnly(normalizedCmd, MI_ESPACIO_ENTER_RE)) {
+              const namePart = activeProfile.child ? `, ${activeProfile.child.name}` : "";
+              const enterReply = activeProfile.ageBand === "inicial"
+                ? `Listo${namePart}, ahora estamos en tu espacio. Acá no hay tareas ni preguntas, solo te escucho tranquilo. Contame o imaginá lo que quieras, y cuando quieras volver me decís volver a jugar.`
+                : `Listo${namePart}, activamos tu espacio. Sin tareas ni ejercicios, solo te escucho tranquilo. Contame lo que tengas ganas, y cuando quieras retomar decime volver a jugar.`;
+              recordSessionEmotion("warm");
+              setEmotion("warm");
+              speak(enterReply, { resumeListening: true, expectedSession });
+              return;
+            }
+          }
         }
 
         setState("thinking");
@@ -3593,9 +3748,13 @@
             if (!conversationActive || expectedSession !== sessionToken || state !== "thinking") {
               return;
             }
-            const demoEmotion = DEMO_EMOTIONS[demoEmotionIndex % DEMO_EMOTIONS.length];
+            const demoEmotion = miEspacioActive
+              ? "warm"
+              : DEMO_EMOTIONS[demoEmotionIndex % DEMO_EMOTIONS.length];
             demoEmotionIndex += 1;
-            const demoReply = `Soy Omnius y escuché que dijiste: ${userText}. Estoy en modo demo; hacé doble toque en la pantalla para pegar tu clave gratuita de Gemini y charlar en vivo.`;
+            const demoReply = miEspacioActive
+              ? `Te escucho tranquilo. Dijiste: ${userText}. Seguí contándome lo que quieras, y cuando quieras salir decime volver a jugar.`
+              : `Soy Omnius y escuché que dijiste: ${userText}. Estoy en modo demo; hacé doble toque en la pantalla para pegar tu clave gratuita de Gemini y charlar en vivo.`;
             recordSessionEmotion(demoEmotion);
             setEmotion(demoEmotion);
             speak(demoReply, { resumeListening: true, expectedSession });
@@ -3892,6 +4051,7 @@
           }
         } else {
           history = loadHistory();
+          syncProfileVisualTone();
         }
       });
 
@@ -3899,6 +4059,7 @@
        * Inicialización
        * ===================================================================== */
       history = loadHistory();
+      syncProfileVisualTone();
       scheduleNextBlink();
       window.requestAnimationFrame(animateMouth);
     })();
