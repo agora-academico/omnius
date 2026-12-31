@@ -586,6 +586,8 @@
       const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
       const GEMINI_MODELS = [
         "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-flash-latest",
         "gemini-2.0-flash"
       ];
       const API_TIMEOUT_MS = 18000;
@@ -1327,25 +1329,76 @@
         }
       }
 
+      async function readGoogleErrorDetail(response) {
+        let rawBody = "";
+        try {
+          rawBody = await response.text();
+          if (rawBody) {
+            const parsed = JSON.parse(rawBody);
+            const apiErr = parsed?.error;
+            if (apiErr) {
+              const statusText = apiErr.status ? ` (${apiErr.status})` : "";
+              const message = apiErr.message || rawBody;
+              return `${message}${statusText}`;
+            }
+          }
+        } catch {
+          // Si la respuesta no es JSON válido, devolver texto plano recortado
+        }
+        return (rawBody || response.statusText || "Sin detalle de error").slice(0, 320);
+      }
+
+      function formatGeminiAlertMessage(err, timedOut) {
+        if (timedOut) {
+          return `Error de Gemini\nHTTP: TIMEOUT (${API_TIMEOUT_MS / 1000}s)\nMensaje: La solicitud superó el tiempo máximo de espera.`;
+        }
+
+        if (Array.isArray(err?.attempts) && err.attempts.length > 1) {
+          const lines = err.attempts.map(
+            (a) => `• ${a.model} -> HTTP ${a.httpStatus}: ${a.detail}`
+          );
+          return `Error de Gemini\n${lines.join("\n")}`;
+        }
+
+        const modelLine = err?.model ? `Modelo: ${err.model}\n` : "";
+        const statusLine = `HTTP: ${err?.httpStatus ?? err?.status ?? "RED / CORS"}`;
+        const detail =
+          err?.googleMessage ||
+          err?.detail ||
+          (err?.name && err?.message ? `${err.name}: ${err.message}` : String(err || "Error desconocido"));
+
+        return `Error de Gemini\n${modelLine}${statusLine}\nMensaje: ${detail}`;
+      }
+
       async function callGemini(apiKey, contents, signal) {
         let lastError = null;
+        const attempts = [];
+        const encodedKey = encodeURIComponent(apiKey);
 
         for (const model of GEMINI_MODELS) {
-          const url = `${GEMINI_API_BASE}/${model}:generateContent`;
-          const response = await fetch(url, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
-            },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{ text: SYSTEM_PROMPT }]
+          const url = `${GEMINI_API_BASE}/${model}:generateContent?key=${encodedKey}`;
+          let response;
+
+          try {
+            response = await fetch(url, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
               },
-              contents
-            }),
-            signal
-          });
+              body: JSON.stringify({
+                systemInstruction: {
+                  parts: [{ text: SYSTEM_PROMPT }]
+                },
+                contents
+              }),
+              signal
+            });
+          } catch (fetchErr) {
+            fetchErr.model = model;
+            fetchErr.httpStatus = "RED / CORS";
+            fetchErr.googleMessage = `${fetchErr?.name || "Error"}: ${fetchErr?.message || "Failed to fetch"}`;
+            throw fetchErr;
+          }
 
           if (response.ok) {
             const data = await response.json();
@@ -1358,19 +1411,40 @@
             if (reply) {
               return reply;
             }
+
+            const emptyDetail = data?.promptFeedback?.blockReason
+              ? `Respuesta bloqueada (${data.promptFeedback.blockReason})`
+              : "La API respondió 200 OK pero sin texto en candidates.";
+            attempts.push({ model, httpStatus: response.status, detail: emptyDetail });
             lastError = new Error("EMPTY_RESPONSE");
+            lastError.model = model;
+            lastError.status = response.status;
+            lastError.httpStatus = response.status;
+            lastError.googleMessage = emptyDetail;
+            lastError.attempts = attempts;
             continue;
           }
 
+          const googleDetail = await readGoogleErrorDetail(response);
+          attempts.push({ model, httpStatus: response.status, detail: googleDetail });
+
+          const err = new Error(
+            response.status === 400 || response.status === 401 || response.status === 403
+              ? "AUTH_ERROR"
+              : `HTTP_${response.status}`
+          );
+          err.model = model;
+          err.status = response.status;
+          err.httpStatus = response.status;
+          err.googleMessage = googleDetail;
+          err.attempts = attempts;
+
           if (response.status === 400 || response.status === 401 || response.status === 403) {
-            const err = new Error("AUTH_ERROR");
-            err.status = response.status;
             throw err;
           }
 
-          // Ante 404, 429 o error temporal del servidor, probar el modelo fallback
-          lastError = new Error(`HTTP_${response.status}`);
-          lastError.status = response.status;
+          // Ante 404, 429 o error temporal del servidor, probar el siguiente modelo fallback
+          lastError = err;
           if (
             response.status !== 404 &&
             response.status !== 429 &&
@@ -1459,9 +1533,11 @@
             return;
           }
 
-          // Ante error de API, cortar el modo continuo y volver limpio a idle
+          // Ante error de API, cortar el modo continuo, volver limpio a idle y mostrar el error real
           endConversation();
           setEmotion("neutral");
+
+          window.alert(formatGeminiAlertMessage(err, timedOut));
 
           if (timedOut) {
             speak("Gemini tardó demasiado en responder. Probá de nuevo en un momento.", {
