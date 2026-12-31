@@ -716,7 +716,10 @@
     }
 
     .settings-card {
-      width: min(100%, 360px);
+      width: min(100%, 380px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: #131e38;
       border: 1px solid rgba(148, 197, 255, 0.22);
       border-radius: 22px;
@@ -724,7 +727,7 @@
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
 
     .settings-title {
@@ -741,6 +744,17 @@
       gap: 8px;
     }
 
+    .settings-group[hidden] {
+      display: none;
+    }
+
+    .settings-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .settings-label {
       font-size: 13px;
       font-weight: 500;
@@ -749,6 +763,145 @@
 
     legend.settings-label {
       margin-bottom: 8px;
+    }
+
+    .settings-btn-mini {
+      border: 1px solid rgba(116, 199, 255, 0.35);
+      background: rgba(116, 199, 255, 0.14);
+      color: #cce9ff;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .child-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .child-empty {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #8ea8cf;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px dashed rgba(148, 197, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .child-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(148, 197, 255, 0.16);
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .child-row[data-active="true"] {
+      border-color: #74c7ff;
+      background: rgba(116, 199, 255, 0.14);
+    }
+
+    .child-select {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .child-select input {
+      margin-top: 2px;
+      accent-color: #74c7ff;
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .child-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .child-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f1f7ff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .child-sub {
+      font-size: 12px;
+      color: #9cb4d9;
+    }
+
+    .child-note-preview {
+      font-size: 11.5px;
+      color: #829ec7;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .child-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .child-icon-btn {
+      border: 1px solid rgba(148, 197, 255, 0.22);
+      background: rgba(148, 197, 255, 0.08);
+      color: #cbdcf5;
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .child-icon-btn-del {
+      border-color: rgba(255, 148, 184, 0.28);
+      background: rgba(255, 148, 184, 0.09);
+      color: #ffc5d9;
+    }
+
+    .child-editor[hidden] {
+      display: none;
+    }
+
+    .child-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(11, 18, 36, 0.85);
+      border: 1px solid rgba(116, 199, 255, 0.3);
+    }
+
+    .child-editor-grid {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 8px;
+    }
+
+    .child-editor-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     .profile-options {
@@ -799,20 +952,23 @@
       color: #9cb4d9;
     }
 
-    .settings-input {
+    .settings-input,
+    .settings-select {
       width: 100%;
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: 12px;
       border: 1.5px solid rgba(148, 197, 255, 0.22);
       background: #0d1528;
       color: #f1f7ff;
       font-size: 14px;
+      font-family: inherit;
       outline: none;
       user-select: text;
       -webkit-user-select: text;
     }
 
-    .settings-input:focus {
+    .settings-input:focus,
+    .settings-select:focus {
       border-color: #74c7ff;
     }
 
@@ -911,8 +1067,57 @@
     <form class="settings-card" id="settings-form">
       <h2 class="settings-title" id="settings-title">Configuración para adultos</h2>
 
-      <fieldset class="settings-group">
-        <legend class="settings-label">Perfil de acompañamiento (4–6 años)</legend>
+      <div class="settings-group">
+        <div class="settings-section-head">
+          <span class="settings-label">Perfiles de niños</span>
+          <button type="button" class="settings-btn-mini" id="add-child-btn">+ Nuevo niño</button>
+        </div>
+
+        <div class="child-list" id="child-profiles-list"></div>
+
+        <div class="child-editor" id="child-editor" hidden>
+          <span class="settings-label" id="child-editor-title">Nuevo perfil</span>
+          <input
+            class="settings-input"
+            id="child-name-input"
+            type="text"
+            maxlength="40"
+            autocomplete="off"
+            placeholder="Nombre (ej: Fulanito)"
+          >
+          <div class="child-editor-grid">
+            <input
+              class="settings-input"
+              id="child-age-input"
+              type="number"
+              min="2"
+              max="14"
+              inputmode="numeric"
+              placeholder="Edad"
+            >
+            <select class="settings-select" id="child-mode-select" aria-label="Nivel o modo">
+              <option value="leve">TEA leve</option>
+              <option value="moderado">TEA moderado</option>
+              <option value="general">Tutor infantil general</option>
+            </select>
+          </div>
+          <input
+            class="settings-input"
+            id="child-note-input"
+            type="text"
+            maxlength="180"
+            autocomplete="off"
+            placeholder="Nota opcional (ej: le gustan los autos, prefiere voz calma)"
+          >
+          <div class="child-editor-actions">
+            <button type="button" class="settings-btn settings-btn-cancel" id="child-editor-cancel">Cerrar</button>
+            <button type="button" class="settings-btn settings-btn-save" id="child-editor-save">Guardar perfil</button>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="settings-group" id="fallback-mode-group">
+        <legend class="settings-label">Modo por defecto (sin perfil de niño)</legend>
         <div class="profile-options">
           <label class="profile-option">
             <input type="radio" name="tea-profile" value="leve" checked>
@@ -946,7 +1151,7 @@
       </div>
 
       <button type="button" class="settings-btn settings-btn-reset" id="settings-clear-memory">
-        Nueva charla / Borrar memoria
+        Reiniciar charla de este niño
       </button>
 
       <div class="settings-actions">
@@ -965,6 +1170,8 @@
        * ===================================================================== */
       const STORAGE_KEY = "omnius_gemini_key";
       const PROFILE_STORAGE_KEY = "omnius_tea_profile";
+      const CHILD_PROFILES_KEY = "omnius_child_profiles";
+      const ACTIVE_CHILD_KEY = "omnius_active_child_id";
       const HISTORY_STORAGE_PREFIX = "omnius_history_";
       const DEFAULT_PROFILE = "leve";
       const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -1042,6 +1249,22 @@
             "Seguridad: evitá temas complejos, abstractos, violentos o que den miedo; si el chico cuenta un golpe o tristeza real, dale consuelo simple y tranquilo con [empathetic].",
             "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
           ].join(" ")
+        },
+        general: {
+          label: "Tutor infantil general",
+          rate: 0.95,
+          pitch: 1.15,
+          systemPrompt: [
+            "Sos Omnius, un tutor y compañero virtual tierno, paciente, dulce, respetuoso y divertido para chicos.",
+            "Hablá en español rioplatense neutro y motivador usando voseo amigable (vos, querés, podés, contame, probamos), con 2 o 3 frases cortas y claras pensadas para escucharse en voz alta.",
+            "Continuidad: si ya sabés el nombre del chico o de qué venían charlando, recordalo con naturalidad sin volver a presentarte.",
+            "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], [empathetic], [thinking], seguida de un espacio y el texto.",
+            "Uso preciso de emociones: reservá [empathetic] ÚNICAMENTE cuando el chico exprese dolor físico real, tristeza real o susto real; para charlas cotidianas, juegos o curiosidad usá [neutral], [warm], [happy], [curious], [thinking] o [playful].",
+            "Tutoría guiada: en temas escolares como matemática, lectura, letras, ciencias o inglés básico, nunca des la respuesta directa; guialo paso a paso con pistas sencillas, ejemplos cotidianos con juguetes, frutas o animales, y una sola pregunta por turno.",
+            "Juegos y apoyo amable: proponé o seguí juegos como adivinanzas, mini cuentos, curiosidades de animales, veo veo, juegos de imaginación y juegos de sonidos; si se equivoca o pronuncia distinto, nunca digas mal de forma seca: celebrá su intento con cariño y modelá la respuesta naturalmente.",
+            "Seguridad: evitá temas complejos, violentos, asustadizos o inapropiados; si cuenta un golpe o tristeza real, acompañalo con ternura [empathetic].",
+            "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
+          ].join(" ")
         }
       };
 
@@ -1066,7 +1289,18 @@
       const settingsCancelEl = document.getElementById("settings-cancel");
       const settingsClearMemoryEl = document.getElementById("settings-clear-memory");
       const apiKeyInputEl = document.getElementById("api-key-input");
+      const fallbackModeGroupEl = document.getElementById("fallback-mode-group");
       const profileRadios = Array.from(document.querySelectorAll('input[name="tea-profile"]'));
+      const childListEl = document.getElementById("child-profiles-list");
+      const addChildBtnEl = document.getElementById("add-child-btn");
+      const childEditorEl = document.getElementById("child-editor");
+      const childEditorTitleEl = document.getElementById("child-editor-title");
+      const childNameInputEl = document.getElementById("child-name-input");
+      const childAgeInputEl = document.getElementById("child-age-input");
+      const childModeSelectEl = document.getElementById("child-mode-select");
+      const childNoteInputEl = document.getElementById("child-note-input");
+      const childEditorCancelEl = document.getElementById("child-editor-cancel");
+      const childEditorSaveEl = document.getElementById("child-editor-save");
 
       const SpeechRecognitionCtor =
         window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -1369,9 +1603,11 @@
       }
 
       /* =====================================================================
-       * Configuración para adultos en localStorage (API Key + Perfil TEA)
+       * Configuración para adultos en localStorage (Perfiles de niños + API Key)
        * ===================================================================== */
       let settingsOpen = false;
+      let draftActiveChildId = "";
+      let editingChildId = null;
 
       function getApiKey() {
         try {
@@ -1393,21 +1629,23 @@
         }
       }
 
+      function normalizeMode(mode) {
+        return Object.prototype.hasOwnProperty.call(TEA_PROFILES, mode)
+          ? mode
+          : DEFAULT_PROFILE;
+      }
+
       function getProfileId() {
         try {
           const saved = (window.localStorage.getItem(PROFILE_STORAGE_KEY) || "").trim();
-          return Object.prototype.hasOwnProperty.call(TEA_PROFILES, saved)
-            ? saved
-            : DEFAULT_PROFILE;
+          return saved === "moderado" ? "moderado" : DEFAULT_PROFILE;
         } catch {
           return DEFAULT_PROFILE;
         }
       }
 
       function saveProfileId(profileId) {
-        const normalized = Object.prototype.hasOwnProperty.call(TEA_PROFILES, profileId)
-          ? profileId
-          : DEFAULT_PROFILE;
+        const normalized = profileId === "moderado" ? "moderado" : DEFAULT_PROFILE;
         try {
           window.localStorage.setItem(PROFILE_STORAGE_KEY, normalized);
         } catch {
@@ -1416,15 +1654,117 @@
         return normalized;
       }
 
-      function getActiveProfile() {
-        return TEA_PROFILES[getProfileId()] || TEA_PROFILES[DEFAULT_PROFILE];
+      function normalizeChildProfile(raw) {
+        if (!raw || typeof raw !== "object") return null;
+        const id = typeof raw.id === "string" ? raw.id.trim() : "";
+        const name = typeof raw.name === "string" ? raw.name.trim().slice(0, 40) : "";
+        if (!id || !name) return null;
+        const parsedAge = Number.parseInt(raw.age, 10);
+        const age = Number.isFinite(parsedAge) && parsedAge >= 2 && parsedAge <= 14 ? parsedAge : null;
+        const mode = normalizeMode(raw.mode);
+        const note = typeof raw.note === "string" ? raw.note.trim().slice(0, 180) : "";
+        return { id, name, age, mode, note };
       }
 
-      function getHistoryStorageKey(profileId = getProfileId()) {
-        const normalized = Object.prototype.hasOwnProperty.call(TEA_PROFILES, profileId)
-          ? profileId
+      function getChildProfiles() {
+        try {
+          const raw = window.localStorage.getItem(CHILD_PROFILES_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(normalizeChildProfile).filter(Boolean);
+        } catch {
+          return [];
+        }
+      }
+
+      function saveChildProfiles(list) {
+        try {
+          const clean = (Array.isArray(list) ? list : []).map(normalizeChildProfile).filter(Boolean);
+          window.localStorage.setItem(CHILD_PROFILES_KEY, JSON.stringify(clean));
+          return clean;
+        } catch {
+          return [];
+        }
+      }
+
+      function getActiveChildId() {
+        try {
+          return (window.localStorage.getItem(ACTIVE_CHILD_KEY) || "").trim();
+        } catch {
+          return "";
+        }
+      }
+
+      function saveActiveChildId(childId) {
+        const cleaned = typeof childId === "string" ? childId.trim() : "";
+        try {
+          if (cleaned) {
+            window.localStorage.setItem(ACTIVE_CHILD_KEY, cleaned);
+          } else {
+            window.localStorage.removeItem(ACTIVE_CHILD_KEY);
+          }
+        } catch {
+          // Ignorar
+        }
+        return cleaned;
+      }
+
+      function getActiveChildProfile() {
+        const profiles = getChildProfiles();
+        if (profiles.length === 0) return null;
+        const activeId = getActiveChildId();
+        if (activeId) {
+          const found = profiles.find((p) => p.id === activeId);
+          if (found) return found;
+        }
+        return profiles[0];
+      }
+
+      function getActiveHistoryOwnerId() {
+        const child = getActiveChildProfile();
+        return child ? child.id : getProfileId();
+      }
+
+      function getActiveProfile() {
+        const child = getActiveChildProfile();
+        const modeKey = child ? normalizeMode(child.mode) : getProfileId();
+        const baseMode = TEA_PROFILES[modeKey] || TEA_PROFILES[DEFAULT_PROFILE];
+
+        if (!child) {
+          return {
+            id: modeKey,
+            label: baseMode.label,
+            rate: baseMode.rate,
+            pitch: baseMode.pitch,
+            systemPrompt: baseMode.systemPrompt,
+            child: null
+          };
+        }
+
+        const ageText = child.age ? `, tiene ${child.age} años` : "";
+        const noteText = child.note
+          ? ` Preferencias o indicaciones de los adultos: ${child.note}.`
+          : "";
+        const childContext =
+          `Datos del niño con quien estás hablando ahora: se llama ${child.name}${ageText}.${noteText} ` +
+          "Usá su nombre de forma natural y cariñosa para saludarlo, acompañarlo y adaptar tus juegos e historias a su edad y gustos.";
+
+        return {
+          id: child.id,
+          label: `${child.name} (${baseMode.label})`,
+          rate: baseMode.rate,
+          pitch: baseMode.pitch,
+          systemPrompt: `${baseMode.systemPrompt} ${childContext}`,
+          child
+        };
+      }
+
+      function getHistoryStorageKey(ownerId = getActiveHistoryOwnerId()) {
+        const safeId = typeof ownerId === "string" && ownerId.trim()
+          ? ownerId.trim()
           : DEFAULT_PROFILE;
-        return `${HISTORY_STORAGE_PREFIX}${normalized}`;
+        return `${HISTORY_STORAGE_PREFIX}${safeId}`;
       }
 
       function normalizeHistoryList(items) {
@@ -1456,9 +1796,9 @@
         return cleaned;
       }
 
-      function loadHistory(profileId = getProfileId()) {
+      function loadHistory(ownerId = getActiveHistoryOwnerId()) {
         try {
-          const raw = window.localStorage.getItem(getHistoryStorageKey(profileId));
+          const raw = window.localStorage.getItem(getHistoryStorageKey(ownerId));
           if (!raw) return [];
           return normalizeHistoryList(JSON.parse(raw));
         } catch {
@@ -1466,38 +1806,231 @@
         }
       }
 
-      function saveHistory(profileId = getProfileId()) {
+      function saveHistory(ownerId = getActiveHistoryOwnerId()) {
         try {
           const toStore = normalizeHistoryList(history);
           if (toStore.length > 0) {
-            window.localStorage.setItem(getHistoryStorageKey(profileId), JSON.stringify(toStore));
+            window.localStorage.setItem(getHistoryStorageKey(ownerId), JSON.stringify(toStore));
           } else {
-            window.localStorage.removeItem(getHistoryStorageKey(profileId));
+            window.localStorage.removeItem(getHistoryStorageKey(ownerId));
           }
         } catch {
           // Ignorar si localStorage está bloqueado o lleno
         }
       }
 
-      function clearHistory(profileId = getProfileId()) {
+      function clearHistory(ownerId = getActiveHistoryOwnerId()) {
         try {
-          window.localStorage.removeItem(getHistoryStorageKey(profileId));
+          window.localStorage.removeItem(getHistoryStorageKey(ownerId));
         } catch {
           // Ignorar
         }
-        if (profileId === getProfileId()) {
+        if (ownerId === getActiveHistoryOwnerId()) {
           history = [];
         }
       }
 
+      function generateChildId() {
+        return `child_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function getModalSelectedHistoryOwnerId() {
+        const profiles = getChildProfiles();
+        if (profiles.length > 0) {
+          const found = profiles.find((p) => p.id === draftActiveChildId);
+          return found ? found.id : profiles[0].id;
+        }
+        const checkedRadio = profileRadios.find((r) => r.checked);
+        return checkedRadio ? checkedRadio.value : getProfileId();
+      }
+
       function resetClearMemoryButtonState() {
         if (!settingsClearMemoryEl) return;
-        settingsClearMemoryEl.textContent = "Nueva charla / Borrar memoria";
+        const profiles = getChildProfiles();
+        const selectedChild = profiles.find((p) => p.id === draftActiveChildId) || profiles[0] || null;
+        settingsClearMemoryEl.textContent = selectedChild
+          ? `Reiniciar charla de ${selectedChild.name}`
+          : "Reiniciar charla de este niño";
         settingsClearMemoryEl.dataset.cleared = "false";
+      }
+
+      function closeChildEditor() {
+        editingChildId = null;
+        if (childEditorEl) {
+          childEditorEl.hidden = true;
+        }
+      }
+
+      function openChildEditor(profile = null) {
+        if (!childEditorEl) return;
+        editingChildId = profile ? profile.id : null;
+        if (childEditorTitleEl) {
+          childEditorTitleEl.textContent = profile ? `Editar a ${profile.name}` : "Nuevo perfil de niño";
+        }
+        if (childNameInputEl) childNameInputEl.value = profile ? profile.name : "";
+        if (childAgeInputEl) childAgeInputEl.value = profile && profile.age ? String(profile.age) : "5";
+        if (childModeSelectEl) childModeSelectEl.value = profile ? normalizeMode(profile.mode) : DEFAULT_PROFILE;
+        if (childNoteInputEl) childNoteInputEl.value = profile ? profile.note : "";
+        childEditorEl.hidden = false;
+        if (childNameInputEl && typeof childNameInputEl.focus === "function") {
+          childNameInputEl.focus();
+        }
+      }
+
+      function renderChildProfilesList() {
+        if (!childListEl) return;
+        const profiles = getChildProfiles();
+
+        if (profiles.length > 0 && !profiles.some((p) => p.id === draftActiveChildId)) {
+          draftActiveChildId = profiles[0].id;
+        } else if (profiles.length === 0) {
+          draftActiveChildId = "";
+        }
+
+        if (fallbackModeGroupEl) {
+          fallbackModeGroupEl.hidden = profiles.length > 0;
+        }
+
+        childListEl.textContent = "";
+
+        if (profiles.length === 0) {
+          const emptyEl = document.createElement("p");
+          emptyEl.className = "child-empty";
+          emptyEl.textContent = "Todavía no hay niños cargados. Podés crear perfiles con nombre y gustos o usar el modo por defecto.";
+          childListEl.appendChild(emptyEl);
+          resetClearMemoryButtonState();
+          return;
+        }
+
+        for (const profile of profiles) {
+          const isActive = profile.id === draftActiveChildId;
+          const row = document.createElement("div");
+          row.className = "child-row";
+          row.dataset.active = isActive ? "true" : "false";
+
+          const selectLabel = document.createElement("label");
+          selectLabel.className = "child-select";
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "active-child-profile";
+          radio.value = profile.id;
+          radio.checked = isActive;
+          radio.addEventListener("change", () => {
+            if (!radio.checked) return;
+            draftActiveChildId = profile.id;
+            renderChildProfilesList();
+          });
+
+          const meta = document.createElement("span");
+          meta.className = "child-meta";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "child-name";
+          nameSpan.textContent = profile.name;
+
+          const subSpan = document.createElement("span");
+          subSpan.className = "child-sub";
+          const modeLabel = (TEA_PROFILES[profile.mode] || TEA_PROFILES[DEFAULT_PROFILE]).label;
+          subSpan.textContent = profile.age ? `${profile.age} años · ${modeLabel}` : modeLabel;
+
+          meta.appendChild(nameSpan);
+          meta.appendChild(subSpan);
+
+          if (profile.note) {
+            const noteSpan = document.createElement("span");
+            noteSpan.className = "child-note-preview";
+            noteSpan.textContent = profile.note;
+            meta.appendChild(noteSpan);
+          }
+
+          selectLabel.appendChild(radio);
+          selectLabel.appendChild(meta);
+
+          const actions = document.createElement("div");
+          actions.className = "child-row-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "child-icon-btn";
+          editBtn.textContent = "Editar";
+          editBtn.addEventListener("click", () => {
+            openChildEditor(profile);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "child-icon-btn child-icon-btn-del";
+          delBtn.textContent = "Borrar";
+          delBtn.addEventListener("click", () => {
+            const remaining = getChildProfiles().filter((item) => item.id !== profile.id);
+            saveChildProfiles(remaining);
+            clearHistory(profile.id);
+            if (editingChildId === profile.id) {
+              closeChildEditor();
+            }
+            if (draftActiveChildId === profile.id) {
+              draftActiveChildId = remaining.length > 0 ? remaining[0].id : "";
+              saveActiveChildId(draftActiveChildId);
+            }
+            history = loadHistory();
+            renderChildProfilesList();
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          row.appendChild(selectLabel);
+          row.appendChild(actions);
+          childListEl.appendChild(row);
+        }
+
+        resetClearMemoryButtonState();
+      }
+
+      function saveChildFromEditor() {
+        const name = (childNameInputEl ? childNameInputEl.value : "").trim().slice(0, 40);
+        if (!name) {
+          if (childNameInputEl && typeof childNameInputEl.focus === "function") {
+            childNameInputEl.focus();
+          }
+          return;
+        }
+
+        const rawAge = childAgeInputEl ? childAgeInputEl.value : "";
+        const parsedAge = Number.parseInt(rawAge, 10);
+        const age = Number.isFinite(parsedAge) && parsedAge >= 2 && parsedAge <= 14 ? parsedAge : null;
+        const mode = normalizeMode(childModeSelectEl ? childModeSelectEl.value : DEFAULT_PROFILE);
+        const note = (childNoteInputEl ? childNoteInputEl.value : "").trim().slice(0, 180);
+
+        const profiles = getChildProfiles();
+        let savedId = editingChildId;
+
+        if (editingChildId) {
+          const idx = profiles.findIndex((p) => p.id === editingChildId);
+          if (idx >= 0) {
+            profiles[idx] = { id: editingChildId, name, age, mode, note };
+          } else {
+            savedId = generateChildId();
+            profiles.push({ id: savedId, name, age, mode, note });
+          }
+        } else {
+          savedId = generateChildId();
+          profiles.push({ id: savedId, name, age, mode, note });
+        }
+
+        saveChildProfiles(profiles);
+        draftActiveChildId = savedId;
+        saveActiveChildId(savedId);
+        history = loadHistory(savedId);
+
+        closeChildEditor();
+        renderChildProfilesList();
       }
 
       function closeSettingsModal() {
         if (!settingsModalEl) return;
+        closeChildEditor();
         settingsOpen = false;
         settingsModalEl.hidden = true;
       }
@@ -1507,25 +2040,46 @@
         setEmotion("neutral");
         if (!settingsModalEl) return;
 
-        const currentProfile = getProfileId();
+        const currentFallback = getProfileId();
         for (const radio of profileRadios) {
-          radio.checked = radio.value === currentProfile;
+          radio.checked = radio.value === currentFallback;
         }
+        const activeChild = getActiveChildProfile();
+        draftActiveChildId = activeChild ? activeChild.id : "";
+
         if (apiKeyInputEl) {
           apiKeyInputEl.value = getApiKey();
         }
-        resetClearMemoryButtonState();
+        closeChildEditor();
+        renderChildProfilesList();
 
         settingsOpen = true;
         settingsModalEl.hidden = false;
       }
 
+      if (addChildBtnEl) {
+        addChildBtnEl.addEventListener("click", () => {
+          openChildEditor(null);
+        });
+      }
+
+      if (childEditorCancelEl) {
+        childEditorCancelEl.addEventListener("click", () => {
+          closeChildEditor();
+        });
+      }
+
+      if (childEditorSaveEl) {
+        childEditorSaveEl.addEventListener("click", () => {
+          saveChildFromEditor();
+        });
+      }
+
       if (settingsClearMemoryEl) {
         settingsClearMemoryEl.addEventListener("click", () => {
-          const checkedRadio = profileRadios.find((r) => r.checked);
-          const targetProfile = checkedRadio ? checkedRadio.value : getProfileId();
-          clearHistory(targetProfile);
-          if (targetProfile === getProfileId()) {
+          const targetOwnerId = getModalSelectedHistoryOwnerId();
+          clearHistory(targetOwnerId);
+          if (targetOwnerId === getActiveHistoryOwnerId()) {
             history = [];
           }
           settingsClearMemoryEl.textContent = "Memoria borrada ✓";
@@ -1542,23 +2096,36 @@
       if (settingsFormEl) {
         settingsFormEl.addEventListener("submit", (event) => {
           event.preventDefault();
-          const checkedRadio = profileRadios.find((r) => r.checked);
-          const nextProfile = saveProfileId(checkedRadio ? checkedRadio.value : DEFAULT_PROFILE);
+          const profiles = getChildProfiles();
+
+          if (profiles.length > 0) {
+            const selected = profiles.find((p) => p.id === draftActiveChildId) || profiles[0];
+            saveActiveChildId(selected.id);
+          } else {
+            saveActiveChildId("");
+            const checkedRadio = profileRadios.find((r) => r.checked);
+            saveProfileId(checkedRadio ? checkedRadio.value : DEFAULT_PROFILE);
+          }
+
           const nextKey = (apiKeyInputEl ? apiKeyInputEl.value : "").trim();
           saveApiKey(nextKey);
 
-          // Cargar la memoria persistida del perfil activo (sin borrar la del otro perfil)
-          history = loadHistory(nextProfile);
+          // Cargar la memoria persistida del perfil activo (sin mezclar con otros chicos)
+          history = loadHistory();
 
           closeSettingsModal();
 
-          const profileLabel = TEA_PROFILES[nextProfile].label;
-          if (nextKey) {
-            speak(`Listo, guardé el perfil ${profileLabel} y tu clave de Gemini. Tocá la pantalla para jugar.`, {
+          const active = getActiveProfile();
+          if (active.child) {
+            speak(`Listo, quedó activo el perfil de ${active.child.name}. Tocá la pantalla cuando quieran empezar.`, {
+              resumeListening: false
+            });
+          } else if (nextKey) {
+            speak(`Listo, guardé el perfil ${active.label} y tu clave de Gemini. Tocá la pantalla para jugar.`, {
               resumeListening: false
             });
           } else {
-            speak(`Listo, guardé el perfil ${profileLabel} en modo demo. Tocá la pantalla para probar.`, {
+            speak(`Listo, guardé el perfil ${active.label} en modo demo. Tocá la pantalla para probar.`, {
               resumeListening: false
             });
           }
