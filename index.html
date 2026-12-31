@@ -144,6 +144,20 @@
       --cheek-scale: 1.08;
     }
 
+    body[data-state="breathing"] {
+      --face-core: #eef2ff;
+      --face-mid: #a7b8ff;
+      --face-glow-rgb: 167, 184, 255;
+      --glow-strength: 0.56;
+      --aura-opacity: 0.28;
+      --eye-scale-x: 1.02;
+      --eye-scale-y: 1.01;
+      --cheek-opacity: 0.52;
+      --cheek-scale: 1.04;
+      --smile-scale-x: 0.98;
+      --smile-scale-y: 0.94;
+    }
+
     /* Expresiones emocionales 100% simétricas y tiernas */
     body[data-state="speaking"][data-emotion="happy"],
     body[data-state="idle"][data-emotion="happy"] {
@@ -359,6 +373,14 @@
     body[data-state="speaking"][data-emotion="warm"] .face,
     body[data-state="speaking"][data-emotion="empathetic"] .face {
       animation: speakPresence 3.1s ease-in-out infinite;
+    }
+
+    body[data-state="breathing"] .face {
+      animation: calmBreathe 5.4s ease-in-out infinite;
+    }
+
+    body[data-state="breathing"] .stage::before {
+      animation: calmAura 5.4s ease-in-out infinite;
     }
 
     .face.tap-pulse {
@@ -677,6 +699,26 @@
       }
     }
 
+    @keyframes calmBreathe {
+      0%, 100% {
+        transform: translate3d(0, 1px, 0) scale(0.985);
+      }
+      45% {
+        transform: translate3d(0, -6px, 0) scale(1.045);
+      }
+    }
+
+    @keyframes calmAura {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(0.94);
+        opacity: 0.2;
+      }
+      45% {
+        transform: translate3d(0, 0, 0) scale(1.14);
+        opacity: 0.36;
+      }
+    }
+
     @media (orientation: landscape) and (max-height: 500px) {
       :root {
         --eye-w: clamp(38px, 10vh, 56px);
@@ -689,7 +731,8 @@
 
     @media (prefers-reduced-motion: reduce) {
       body[data-state] .face,
-      body[data-emotion="surprised"] .stage::before {
+      body[data-emotion="surprised"] .stage::before,
+      body[data-state="breathing"] .stage::before {
         animation: none;
       }
     }
@@ -1015,10 +1058,239 @@
       border-color: rgba(99, 230, 190, 0.35);
       color: #aef7df;
     }
+
+    .settings-sublabel {
+      font-size: 12px;
+      font-weight: 600;
+      color: #9cb4d9;
+    }
+
+    .rate-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 197, 255, 0.16);
+    }
+
+    .rate-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rate-value {
+      font-size: 12px;
+      font-weight: 700;
+      color: #74c7ff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .settings-range {
+      width: 100%;
+      margin: 0;
+      accent-color: #74c7ff;
+      cursor: pointer;
+    }
+
+    .focus-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .focus-options {
+      display: grid;
+      gap: 6px;
+    }
+
+    .focus-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(148, 197, 255, 0.14);
+      font-size: 12px;
+      line-height: 1.3;
+      color: #dce9ff;
+      cursor: pointer;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .focus-option:has(input:checked) {
+      border-color: rgba(116, 199, 255, 0.55);
+      background: rgba(116, 199, 255, 0.12);
+    }
+
+    .focus-option input {
+      margin: 0;
+      width: 15px;
+      height: 15px;
+      accent-color: #74c7ff;
+      flex-shrink: 0;
+    }
+
+    .child-focus-preview {
+      font-size: 11px;
+      color: #88d8c0;
+      line-height: 1.3;
+    }
+
+    .settings-details {
+      border-radius: 14px;
+      background: rgba(13, 21, 40, 0.78);
+      border: 1px solid rgba(148, 197, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .settings-details-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #dce9ff;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .settings-details-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .settings-details-summary::before {
+      content: "▸";
+      font-size: 12px;
+      color: #74c7ff;
+      transition: transform 180ms ease;
+      margin-right: 4px;
+    }
+
+    .settings-details[open] .settings-details-summary::before {
+      transform: rotate(90deg);
+    }
+
+    .log-summary-title {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .log-summary-meta {
+      font-size: 11px;
+      font-weight: 500;
+      color: #9cb4d9;
+      margin-left: auto;
+    }
+
+    .log-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 12px 12px;
+      border-top: 1px solid rgba(148, 197, 255, 0.12);
+    }
+
+    .log-status-row {
+      padding-top: 8px;
+      font-size: 11px;
+      color: #9cb4d9;
+    }
+
+    .log-compose {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .log-note-input {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .log-save-btn {
+      padding: 8px 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .log-empty {
+      margin: 0;
+      font-size: 12px;
+      color: #8ea8cf;
+      line-height: 1.35;
+    }
+
+    .log-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 197, 255, 0.12);
+    }
+
+    .log-entry-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: #9cb4d9;
+    }
+
+    .log-entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .log-emotion-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(116, 199, 255, 0.16);
+      color: #bfe4ff;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .log-entry-del {
+      border: 0;
+      background: transparent;
+      color: #9cb4d9;
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+
+    .log-entry-note {
+      font-size: 12px;
+      color: #e6f0ff;
+      line-height: 1.35;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body data-state="idle" data-emotion="neutral">
-  <main class="stage" id="stage" role="application" aria-label="Omnius, compañero virtual para hablar y jugar. Tocá la pantalla para empezar. Doble toque para abrir configuración de adultos.">
+  <main class="stage" id="stage" role="application" aria-label="Omnius, compañero virtual para hablar y jugar. Tocá la pantalla para empezar. Mantené presionado para pausa tranquila. Doble toque para abrir configuración de adultos.">
     <div class="face" id="face" aria-hidden="true">
       <div class="eyes-wrap">
         <div class="eyes">
@@ -1101,6 +1373,42 @@
               <option value="general">Tutor infantil general</option>
             </select>
           </div>
+          <div class="rate-field">
+            <div class="rate-head">
+              <label class="settings-sublabel" for="child-rate-input">Velocidad de voz</label>
+              <span class="rate-value" id="child-rate-value">0.95x</span>
+            </div>
+            <input
+              class="settings-range"
+              id="child-rate-input"
+              type="range"
+              min="0.75"
+              max="1.10"
+              step="0.05"
+              value="0.95"
+            >
+          </div>
+          <div class="focus-field">
+            <span class="settings-sublabel">Enfoque del día (opcional)</span>
+            <div class="focus-options">
+              <label class="focus-option">
+                <input type="checkbox" name="child-focus" value="pronunciacion">
+                <span>Pronunciación y sonidos (eco / onomatopeyas)</span>
+              </label>
+              <label class="focus-option">
+                <input type="checkbox" name="child-focus" value="juegos">
+                <span>Adivinanzas e imaginación</span>
+              </label>
+              <label class="focus-option">
+                <input type="checkbox" name="child-focus" value="tutoria">
+                <span>Tutoría escolar (números, letras)</span>
+              </label>
+              <label class="focus-option">
+                <input type="checkbox" name="child-focus" value="calma">
+                <span>Calma y emociones</span>
+              </label>
+            </div>
+          </div>
           <input
             class="settings-input"
             id="child-note-input"
@@ -1150,6 +1458,28 @@
         >
       </div>
 
+      <details class="settings-details" id="session-log-details">
+        <summary class="settings-details-summary">
+          <span class="log-summary-title">Notas de seguimiento</span>
+          <span class="log-summary-meta" id="log-summary-meta">Sin notas</span>
+        </summary>
+        <div class="log-body">
+          <div class="log-status-row" id="log-emotion-hint">Emoción reciente: Calma</div>
+          <div class="log-compose">
+            <input
+              class="settings-input log-note-input"
+              id="log-note-input"
+              type="text"
+              maxlength="180"
+              autocomplete="off"
+              placeholder="Observación breve de la sesión..."
+            >
+            <button type="button" class="settings-btn-mini log-save-btn" id="log-save-btn">Guardar</button>
+          </div>
+          <div class="log-list" id="session-log-list"></div>
+        </div>
+      </details>
+
       <button type="button" class="settings-btn settings-btn-reset" id="settings-clear-memory">
         Reiniciar charla de este niño
       </button>
@@ -1173,6 +1503,7 @@
       const CHILD_PROFILES_KEY = "omnius_child_profiles";
       const ACTIVE_CHILD_KEY = "omnius_active_child_id";
       const HISTORY_STORAGE_PREFIX = "omnius_history_";
+      const LOG_STORAGE_PREFIX = "omnius_log_";
       const DEFAULT_PROFILE = "leve";
       const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
       const GEMINI_MODELS = [
@@ -1182,7 +1513,11 @@
       ];
       const API_TIMEOUT_MS = 18000;
       const MAX_HISTORY_MESSAGES = 16; // Últimos 16 turnos (8 intercambios) persistidos por perfil
+      const MAX_LOG_ENTRIES = 20;
+      const MIN_VOICE_RATE = 0.75;
+      const MAX_VOICE_RATE = 1.1;
       const DOUBLE_TAP_WINDOW_MS = 320;
+      const LONG_PRESS_MS = 1500;
       const MAX_TAP_MOVE_PX = 26;
       const AUTO_LISTEN_DELAY_MS = 450; // Pausa anti-eco tras terminar de hablar
       const SILENCE_RETRY_DELAY_MS = 350;
@@ -1201,6 +1536,38 @@
         "thinking"
       ]);
       const DEMO_EMOTIONS = ["warm", "happy", "curious", "playful", "neutral"];
+      const EMOTION_LABELS = {
+        neutral: "Calma",
+        happy: "Feliz",
+        curious: "Curioso",
+        surprised: "Sorprendido",
+        warm: "Tierno",
+        playful: "Juguetón",
+        empathetic: "Empático",
+        thinking: "Pensativo"
+      };
+      const FOCUS_OPTIONS = {
+        pronunciacion: {
+          shortLabel: "Pronunciación",
+          label: "Pronunciación y sonidos (eco / onomatopeyas)",
+          prompt: "priorizar juegos muy breves de pronunciación, eco divertido por sílabas y onomatopeyas suaves de animales u objetos"
+        },
+        juegos: {
+          shortLabel: "Juegos",
+          label: "Adivinanzas e imaginación",
+          prompt: "priorizar adivinanzas simples, mini historias y juegos de imaginación"
+        },
+        tutoria: {
+          shortLabel: "Tutoría",
+          label: "Tutoría escolar (números, letras)",
+          prompt: "priorizar mini desafíos guiados de tutoría escolar con números, conteo y letras sin dar la respuesta directa"
+        },
+        calma: {
+          shortLabel: "Calma",
+          label: "Calma y emociones",
+          prompt: "priorizar un ritmo extra sereno, reconocimiento suave de emociones y momentos de calma"
+        }
+      };
       const LEADING_EMOTION_RE = /^\s*\[([a-zA-Z_-]+)\]\s*/;
       const INLINE_EMOTION_TAG_RE = /\[\s*(neutral|happy|curious|surprised|warm|playful|empathetic|thinking)\s*\]/gi;
 
@@ -1272,7 +1639,8 @@
         idle: "En reposo",
         listening: "Escuchando",
         thinking: "Pensando",
-        speaking: "Hablando"
+        speaking: "Hablando",
+        breathing: "Pausa tranquila"
       };
 
       /* =====================================================================
@@ -1280,6 +1648,7 @@
        * ===================================================================== */
       const root = document.documentElement;
       const body = document.body;
+      const stageEl = document.getElementById("stage");
       const faceEl = document.getElementById("face");
       const smilePathEl = document.getElementById("smile-path");
       const srStatusEl = document.getElementById("sr-status");
@@ -1298,9 +1667,18 @@
       const childNameInputEl = document.getElementById("child-name-input");
       const childAgeInputEl = document.getElementById("child-age-input");
       const childModeSelectEl = document.getElementById("child-mode-select");
+      const childRateInputEl = document.getElementById("child-rate-input");
+      const childRateValueEl = document.getElementById("child-rate-value");
+      const childFocusCheckboxes = Array.from(document.querySelectorAll('input[name="child-focus"]'));
       const childNoteInputEl = document.getElementById("child-note-input");
       const childEditorCancelEl = document.getElementById("child-editor-cancel");
       const childEditorSaveEl = document.getElementById("child-editor-save");
+      const sessionLogDetailsEl = document.getElementById("session-log-details");
+      const logSummaryMetaEl = document.getElementById("log-summary-meta");
+      const logEmotionHintEl = document.getElementById("log-emotion-hint");
+      const logNoteInputEl = document.getElementById("log-note-input");
+      const logSaveBtnEl = document.getElementById("log-save-btn");
+      const sessionLogListEl = document.getElementById("session-log-list");
 
       const SpeechRecognitionCtor =
         window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -1317,6 +1695,7 @@
       let silenceRetryCount = 0;
       let autoListenTimerId = null;
       let demoTimeoutId = null;
+      let breathingFallbackTimerId = null;
 
       let recognition = null;
       let recognitionActive = false;
@@ -1339,10 +1718,12 @@
       let thinkingGazeIntervalId = null;
       let thinkingGazeDir = 1;
 
-      // Control de toque único / doble toque
+      // Control de toque único / doble toque / toque largo
       let pointerDownInfo = null;
       let lastTapTime = 0;
       let singleTapTimerId = null;
+      let longPressTimerId = null;
+      let longPressTriggered = false;
 
       /* =====================================================================
        * Gestión de estados, emociones y accesibilidad
@@ -1427,7 +1808,7 @@
           } else {
             clearEmotionResetTimer();
           }
-        } else if (nextState === "speaking") {
+        } else if (nextState === "speaking" || nextState === "breathing") {
           clearEmotionResetTimer();
         } else if (nextState === "idle") {
           scheduleEmotionReset();
@@ -1603,11 +1984,14 @@
       }
 
       /* =====================================================================
-       * Configuración para adultos en localStorage (Perfiles de niños + API Key)
+       * Configuración para adultos en localStorage (Perfiles, Rutina y Bitácora)
        * ===================================================================== */
       let settingsOpen = false;
       let draftActiveChildId = "";
       let editingChildId = null;
+      let childRateTouched = false;
+      const sessionEmotionCounts = Object.create(null);
+      const lastEmotionByOwner = Object.create(null);
 
       function getApiKey() {
         try {
@@ -1633,6 +2017,41 @@
         return Object.prototype.hasOwnProperty.call(TEA_PROFILES, mode)
           ? mode
           : DEFAULT_PROFILE;
+      }
+
+      function getDefaultRateForMode(mode) {
+        const normalizedMode = normalizeMode(mode);
+        return (TEA_PROFILES[normalizedMode] || TEA_PROFILES[DEFAULT_PROFILE]).rate;
+      }
+
+      function normalizeVoiceRate(rawRate, mode = DEFAULT_PROFILE) {
+        const parsed = typeof rawRate === "number" ? rawRate : Number.parseFloat(rawRate);
+        if (!Number.isFinite(parsed)) {
+          return getDefaultRateForMode(mode);
+        }
+        const clamped = Math.max(MIN_VOICE_RATE, Math.min(MAX_VOICE_RATE, parsed));
+        return Math.round(clamped * 20) / 20;
+      }
+
+      function formatVoiceRate(rate) {
+        return `${normalizeVoiceRate(rate).toFixed(2)}x`;
+      }
+
+      function normalizeFocusList(rawFocus) {
+        if (!Array.isArray(rawFocus)) return [];
+        const seen = new Set();
+        const result = [];
+        for (const key of rawFocus) {
+          if (
+            typeof key === "string" &&
+            Object.prototype.hasOwnProperty.call(FOCUS_OPTIONS, key) &&
+            !seen.has(key)
+          ) {
+            seen.add(key);
+            result.push(key);
+          }
+        }
+        return result;
       }
 
       function getProfileId() {
@@ -1662,8 +2081,10 @@
         const parsedAge = Number.parseInt(raw.age, 10);
         const age = Number.isFinite(parsedAge) && parsedAge >= 2 && parsedAge <= 14 ? parsedAge : null;
         const mode = normalizeMode(raw.mode);
+        const rate = normalizeVoiceRate(raw.rate, mode);
+        const focus = normalizeFocusList(raw.focus);
         const note = typeof raw.note === "string" ? raw.note.trim().slice(0, 180) : "";
-        return { id, name, age, mode, note };
+        return { id, name, age, mode, rate, focus, note };
       }
 
       function getChildProfiles() {
@@ -1746,14 +2167,20 @@
         const noteText = child.note
           ? ` Preferencias o indicaciones de los adultos: ${child.note}.`
           : "";
+        const focusPrompts = child.focus
+          .map((key) => FOCUS_OPTIONS[key]?.prompt)
+          .filter(Boolean);
+        const focusText = focusPrompts.length > 0
+          ? ` Enfoque prioritario para la sesión de hoy: ${focusPrompts.join("; ")}. Adaptá tus juegos, preguntas y actividades de esta charla a esas prioridades.`
+          : "";
         const childContext =
-          `Datos del niño con quien estás hablando ahora: se llama ${child.name}${ageText}.${noteText} ` +
+          `Datos del niño con quien estás hablando ahora: se llama ${child.name}${ageText}.${noteText}${focusText} ` +
           "Usá su nombre de forma natural y cariñosa para saludarlo, acompañarlo y adaptar tus juegos e historias a su edad y gustos.";
 
         return {
           id: child.id,
           label: `${child.name} (${baseMode.label})`,
-          rate: baseMode.rate,
+          rate: normalizeVoiceRate(child.rate, modeKey),
           pitch: baseMode.pitch,
           systemPrompt: `${baseMode.systemPrompt} ${childContext}`,
           child
@@ -1830,6 +2257,213 @@
         }
       }
 
+      /* ---------------------------------------------------------------------
+       * Mini Bitácora de seguimiento por perfil (omnius_log_<id>)
+       * --------------------------------------------------------------------- */
+      function getLogStorageKey(ownerId = getActiveHistoryOwnerId()) {
+        const safeId = typeof ownerId === "string" && ownerId.trim()
+          ? ownerId.trim()
+          : DEFAULT_PROFILE;
+        return `${LOG_STORAGE_PREFIX}${safeId}`;
+      }
+
+      function recordSessionEmotion(detectedEmotion, ownerId = getActiveHistoryOwnerId()) {
+        const normalized = VALID_EMOTIONS.has(detectedEmotion) ? detectedEmotion : "neutral";
+        const safeOwner = typeof ownerId === "string" && ownerId.trim()
+          ? ownerId.trim()
+          : DEFAULT_PROFILE;
+        if (!sessionEmotionCounts[safeOwner]) {
+          sessionEmotionCounts[safeOwner] = Object.create(null);
+        }
+        sessionEmotionCounts[safeOwner][normalized] =
+          (sessionEmotionCounts[safeOwner][normalized] || 0) + 1;
+        lastEmotionByOwner[safeOwner] = normalized;
+      }
+
+      function getPredominantEmotion(ownerId = getActiveHistoryOwnerId()) {
+        const safeOwner = typeof ownerId === "string" && ownerId.trim()
+          ? ownerId.trim()
+          : DEFAULT_PROFILE;
+        const counts = sessionEmotionCounts[safeOwner];
+        if (counts) {
+          let bestEmotion = "";
+          let bestCount = 0;
+          for (const key of Object.keys(counts)) {
+            const count = counts[key];
+            if (
+              count > bestCount ||
+              (count === bestCount && bestEmotion === "neutral" && key !== "neutral")
+            ) {
+              bestCount = count;
+              bestEmotion = key;
+            }
+          }
+          if (bestEmotion) {
+            return bestEmotion;
+          }
+        }
+        return lastEmotionByOwner[safeOwner] || "neutral";
+      }
+
+      function normalizeLogEntry(raw) {
+        if (!raw || typeof raw !== "object") return null;
+        const id = typeof raw.id === "string" && raw.id.trim()
+          ? raw.id.trim()
+          : `log_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+        const date = typeof raw.date === "string" && raw.date.trim()
+          ? raw.date.trim()
+          : new Date().toISOString();
+        const emo = VALID_EMOTIONS.has(raw.emotion) ? raw.emotion : "neutral";
+        const note = typeof raw.note === "string" ? raw.note.trim().slice(0, 180) : "";
+        if (!note) return null;
+        return { id, date, emotion: emo, note };
+      }
+
+      function loadSessionLog(ownerId = getActiveHistoryOwnerId()) {
+        try {
+          const raw = window.localStorage.getItem(getLogStorageKey(ownerId));
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(normalizeLogEntry).filter(Boolean).slice(0, MAX_LOG_ENTRIES);
+        } catch {
+          return [];
+        }
+      }
+
+      function saveSessionLog(entries, ownerId = getActiveHistoryOwnerId()) {
+        try {
+          const clean = (Array.isArray(entries) ? entries : [])
+            .map(normalizeLogEntry)
+            .filter(Boolean)
+            .slice(0, MAX_LOG_ENTRIES);
+          if (clean.length > 0) {
+            window.localStorage.setItem(getLogStorageKey(ownerId), JSON.stringify(clean));
+          } else {
+            window.localStorage.removeItem(getLogStorageKey(ownerId));
+          }
+          return clean;
+        } catch {
+          return [];
+        }
+      }
+
+      function clearSessionLog(ownerId) {
+        try {
+          window.localStorage.removeItem(getLogStorageKey(ownerId));
+        } catch {
+          // Ignorar
+        }
+        delete sessionEmotionCounts[ownerId];
+        delete lastEmotionByOwner[ownerId];
+      }
+
+      function formatLogDate(isoDate) {
+        const d = new Date(isoDate);
+        if (Number.isNaN(d.getTime())) return String(isoDate || "");
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function renderSessionLog() {
+        if (!sessionLogListEl) return;
+        const ownerId = getModalSelectedHistoryOwnerId();
+        const entries = loadSessionLog(ownerId);
+        const currentEmo = getPredominantEmotion(ownerId);
+        const emoLabel = EMOTION_LABELS[currentEmo] || EMOTION_LABELS.neutral;
+
+        if (logSummaryMetaEl) {
+          logSummaryMetaEl.textContent = entries.length === 0
+            ? "Sin notas"
+            : entries.length === 1
+              ? "1 nota"
+              : `${entries.length} notas`;
+        }
+
+        if (logEmotionHintEl) {
+          logEmotionHintEl.textContent = `Emoción predominante reciente: ${emoLabel}`;
+        }
+
+        sessionLogListEl.textContent = "";
+
+        if (entries.length === 0) {
+          const emptyEl = document.createElement("p");
+          emptyEl.className = "log-empty";
+          emptyEl.textContent = "Todavía no hay observaciones guardadas para este perfil.";
+          sessionLogListEl.appendChild(emptyEl);
+          return;
+        }
+
+        for (const entry of entries) {
+          const card = document.createElement("div");
+          card.className = "log-entry";
+
+          const head = document.createElement("div");
+          head.className = "log-entry-head";
+
+          const meta = document.createElement("div");
+          meta.className = "log-entry-meta";
+
+          const dateSpan = document.createElement("span");
+          dateSpan.textContent = formatLogDate(entry.date);
+
+          const badge = document.createElement("span");
+          badge.className = "log-emotion-badge";
+          badge.textContent = EMOTION_LABELS[entry.emotion] || EMOTION_LABELS.neutral;
+
+          meta.appendChild(dateSpan);
+          meta.appendChild(badge);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "log-entry-del";
+          delBtn.setAttribute("aria-label", "Borrar nota");
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            const remaining = loadSessionLog(ownerId).filter((item) => item.id !== entry.id);
+            saveSessionLog(remaining, ownerId);
+            renderSessionLog();
+          });
+
+          head.appendChild(meta);
+          head.appendChild(delBtn);
+
+          const noteDiv = document.createElement("div");
+          noteDiv.className = "log-entry-note";
+          noteDiv.textContent = entry.note;
+
+          card.appendChild(head);
+          card.appendChild(noteDiv);
+          sessionLogListEl.appendChild(card);
+        }
+      }
+
+      function saveManualLogEntry() {
+        const note = (logNoteInputEl ? logNoteInputEl.value : "").trim().slice(0, 180);
+        if (!note) {
+          if (logNoteInputEl && typeof logNoteInputEl.focus === "function") {
+            logNoteInputEl.focus();
+          }
+          return;
+        }
+
+        const ownerId = getModalSelectedHistoryOwnerId();
+        const entries = loadSessionLog(ownerId);
+        const newEntry = {
+          id: `log_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+          date: new Date().toISOString(),
+          emotion: getPredominantEmotion(ownerId),
+          note
+        };
+        entries.unshift(newEntry);
+        saveSessionLog(entries, ownerId);
+
+        if (logNoteInputEl) {
+          logNoteInputEl.value = "";
+        }
+        renderSessionLog();
+      }
+
       function generateChildId() {
         return `child_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
       }
@@ -1854,8 +2488,19 @@
         settingsClearMemoryEl.dataset.cleared = "false";
       }
 
+      function updateChildRateUI(rateValue) {
+        const normalized = normalizeVoiceRate(rateValue);
+        if (childRateInputEl) {
+          childRateInputEl.value = normalized.toFixed(2);
+        }
+        if (childRateValueEl) {
+          childRateValueEl.textContent = formatVoiceRate(normalized);
+        }
+      }
+
       function closeChildEditor() {
         editingChildId = null;
+        childRateTouched = false;
         if (childEditorEl) {
           childEditorEl.hidden = true;
         }
@@ -1864,12 +2509,23 @@
       function openChildEditor(profile = null) {
         if (!childEditorEl) return;
         editingChildId = profile ? profile.id : null;
+        childRateTouched = Boolean(profile);
         if (childEditorTitleEl) {
           childEditorTitleEl.textContent = profile ? `Editar a ${profile.name}` : "Nuevo perfil de niño";
         }
+        const mode = profile ? normalizeMode(profile.mode) : DEFAULT_PROFILE;
+        const rate = profile
+          ? normalizeVoiceRate(profile.rate, mode)
+          : getDefaultRateForMode(mode);
+        const focusSet = new Set(profile ? normalizeFocusList(profile.focus) : []);
+
         if (childNameInputEl) childNameInputEl.value = profile ? profile.name : "";
         if (childAgeInputEl) childAgeInputEl.value = profile && profile.age ? String(profile.age) : "5";
-        if (childModeSelectEl) childModeSelectEl.value = profile ? normalizeMode(profile.mode) : DEFAULT_PROFILE;
+        if (childModeSelectEl) childModeSelectEl.value = mode;
+        updateChildRateUI(rate);
+        for (const checkbox of childFocusCheckboxes) {
+          checkbox.checked = focusSet.has(checkbox.value);
+        }
         if (childNoteInputEl) childNoteInputEl.value = profile ? profile.note : "";
         childEditorEl.hidden = false;
         if (childNameInputEl && typeof childNameInputEl.focus === "function") {
@@ -1899,6 +2555,7 @@
           emptyEl.textContent = "Todavía no hay niños cargados. Podés crear perfiles con nombre y gustos o usar el modo por defecto.";
           childListEl.appendChild(emptyEl);
           resetClearMemoryButtonState();
+          renderSessionLog();
           return;
         }
 
@@ -1932,10 +2589,25 @@
           const subSpan = document.createElement("span");
           subSpan.className = "child-sub";
           const modeLabel = (TEA_PROFILES[profile.mode] || TEA_PROFILES[DEFAULT_PROFILE]).label;
-          subSpan.textContent = profile.age ? `${profile.age} años · ${modeLabel}` : modeLabel;
+          const rateLabel = formatVoiceRate(normalizeVoiceRate(profile.rate, profile.mode));
+          subSpan.textContent = profile.age
+            ? `${profile.age} años · ${modeLabel} · ${rateLabel}`
+            : `${modeLabel} · ${rateLabel}`;
 
           meta.appendChild(nameSpan);
           meta.appendChild(subSpan);
+
+          if (profile.focus && profile.focus.length > 0) {
+            const focusSpan = document.createElement("span");
+            focusSpan.className = "child-focus-preview";
+            const shortLabels = profile.focus
+              .map((key) => FOCUS_OPTIONS[key]?.shortLabel)
+              .filter(Boolean);
+            if (shortLabels.length > 0) {
+              focusSpan.textContent = `Hoy: ${shortLabels.join(" · ")}`;
+              meta.appendChild(focusSpan);
+            }
+          }
 
           if (profile.note) {
             const noteSpan = document.createElement("span");
@@ -1966,6 +2638,7 @@
             const remaining = getChildProfiles().filter((item) => item.id !== profile.id);
             saveChildProfiles(remaining);
             clearHistory(profile.id);
+            clearSessionLog(profile.id);
             if (editingChildId === profile.id) {
               closeChildEditor();
             }
@@ -1986,6 +2659,7 @@
         }
 
         resetClearMemoryButtonState();
+        renderSessionLog();
       }
 
       function saveChildFromEditor() {
@@ -2001,6 +2675,10 @@
         const parsedAge = Number.parseInt(rawAge, 10);
         const age = Number.isFinite(parsedAge) && parsedAge >= 2 && parsedAge <= 14 ? parsedAge : null;
         const mode = normalizeMode(childModeSelectEl ? childModeSelectEl.value : DEFAULT_PROFILE);
+        const rate = normalizeVoiceRate(childRateInputEl ? childRateInputEl.value : getDefaultRateForMode(mode), mode);
+        const focus = normalizeFocusList(
+          childFocusCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value)
+        );
         const note = (childNoteInputEl ? childNoteInputEl.value : "").trim().slice(0, 180);
 
         const profiles = getChildProfiles();
@@ -2009,14 +2687,14 @@
         if (editingChildId) {
           const idx = profiles.findIndex((p) => p.id === editingChildId);
           if (idx >= 0) {
-            profiles[idx] = { id: editingChildId, name, age, mode, note };
+            profiles[idx] = { id: editingChildId, name, age, mode, rate, focus, note };
           } else {
             savedId = generateChildId();
-            profiles.push({ id: savedId, name, age, mode, note });
+            profiles.push({ id: savedId, name, age, mode, rate, focus, note });
           }
         } else {
           savedId = generateChildId();
-          profiles.push({ id: savedId, name, age, mode, note });
+          profiles.push({ id: savedId, name, age, mode, rate, focus, note });
         }
 
         saveChildProfiles(profiles);
@@ -2050,6 +2728,12 @@
         if (apiKeyInputEl) {
           apiKeyInputEl.value = getApiKey();
         }
+        if (logNoteInputEl) {
+          logNoteInputEl.value = "";
+        }
+        if (sessionLogDetailsEl) {
+          sessionLogDetailsEl.open = false;
+        }
         closeChildEditor();
         renderChildProfilesList();
 
@@ -2063,6 +2747,21 @@
         });
       }
 
+      if (childModeSelectEl) {
+        childModeSelectEl.addEventListener("change", () => {
+          if (!childRateTouched) {
+            updateChildRateUI(getDefaultRateForMode(childModeSelectEl.value));
+          }
+        });
+      }
+
+      if (childRateInputEl) {
+        childRateInputEl.addEventListener("input", () => {
+          childRateTouched = true;
+          updateChildRateUI(childRateInputEl.value);
+        });
+      }
+
       if (childEditorCancelEl) {
         childEditorCancelEl.addEventListener("click", () => {
           closeChildEditor();
@@ -2072,6 +2771,21 @@
       if (childEditorSaveEl) {
         childEditorSaveEl.addEventListener("click", () => {
           saveChildFromEditor();
+        });
+      }
+
+      if (logSaveBtnEl) {
+        logSaveBtnEl.addEventListener("click", () => {
+          saveManualLogEntry();
+        });
+      }
+
+      if (logNoteInputEl) {
+        logNoteInputEl.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            saveManualLogEntry();
+          }
         });
       }
 
@@ -2090,6 +2804,7 @@
       for (const radio of profileRadios) {
         radio.addEventListener("change", () => {
           resetClearMemoryButtonState();
+          renderSessionLog();
         });
       }
 
@@ -2205,9 +2920,17 @@
         }
       }
 
+      function clearBreathingFallbackTimer() {
+        if (breathingFallbackTimerId !== null) {
+          window.clearTimeout(breathingFallbackTimerId);
+          breathingFallbackTimerId = null;
+        }
+      }
+
       function stopSpeaking() {
         speechToken += 1;
         clearSpeechWatchdog();
+        clearBreathingFallbackTimer();
         if (synth) {
           try {
             synth.cancel();
@@ -2215,15 +2938,32 @@
             // Ignorar
           }
         }
-        if (state === "speaking") {
+        if (state === "speaking" || state === "breathing") {
           setState("idle");
         }
       }
 
       function speak(rawText, options = {}) {
-        const { resumeListening = false, expectedSession = sessionToken } = options;
+        const {
+          resumeListening = false,
+          expectedSession = sessionToken,
+          visualState = "speaking",
+          rateOverride = null
+        } = options;
         const text = cleanTextForSpeech(rawText);
         if (!text || !synth) {
+          if (visualState === "breathing") {
+            setState("breathing");
+            clearBreathingFallbackTimer();
+            breathingFallbackTimerId = window.setTimeout(() => {
+              breathingFallbackTimerId = null;
+              if (state === "breathing") {
+                setEmotion("neutral");
+                setState("idle");
+              }
+            }, 9000);
+            return;
+          }
           if (resumeListening && conversationActive && expectedSession === sessionToken) {
             scheduleAutoListen(AUTO_LISTEN_DELAY_MS, expectedSession);
           } else {
@@ -2234,6 +2974,7 @@
 
         const myToken = ++speechToken;
         clearSpeechWatchdog();
+        clearBreathingFallbackTimer();
         clearAutoListenTimer();
         try {
           synth.cancel();
@@ -2244,7 +2985,7 @@
         const activeProfile = getActiveProfile();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "es-AR";
-        utterance.rate = activeProfile.rate;
+        utterance.rate = Number.isFinite(rateOverride) ? rateOverride : activeProfile.rate;
         utterance.pitch = activeProfile.pitch;
 
         if (!selectedVoice) {
@@ -2257,18 +2998,25 @@
         utterance.onstart = () => {
           if (myToken !== speechToken) return;
           clearSpeechWatchdog();
-          setState("speaking");
-          speechImpulse = 0.8;
+          setState(visualState);
+          if (visualState === "speaking") {
+            speechImpulse = 0.8;
+          }
         };
 
         utterance.onboundary = () => {
           if (myToken !== speechToken) return;
-          speechImpulse = 0.85 + Math.random() * 0.25;
+          if (visualState === "speaking") {
+            speechImpulse = 0.85 + Math.random() * 0.25;
+          }
         };
 
         utterance.onend = () => {
           if (myToken !== speechToken) return;
           clearSpeechWatchdog();
+          if (visualState === "breathing") {
+            setEmotion("neutral");
+          }
           setState("idle");
 
           if (
@@ -2284,6 +3032,9 @@
         utterance.onerror = () => {
           if (myToken !== speechToken) return;
           clearSpeechWatchdog();
+          if (visualState === "breathing") {
+            setEmotion("neutral");
+          }
           // Ante error de TTS, no reabrir el micrófono automáticamente
           if (resumeListening && expectedSession === sessionToken) {
             endConversation();
@@ -2292,12 +3043,15 @@
           }
         };
 
-        setState("speaking");
+        setState(visualState);
         // Watchdog: si el motor TTS no arranca, volver limpio a idle sin reiniciar la escucha
         speechWatchdogId = window.setTimeout(() => {
           if (myToken !== speechToken) return;
           if (!synth.speaking && !synth.pending) {
             clearSpeechWatchdog();
+            if (visualState === "breathing") {
+              setEmotion("neutral");
+            }
             if (conversationActive && expectedSession === sessionToken) {
               endConversation();
             } else {
@@ -2312,6 +3066,9 @@
         } catch {
           clearSpeechWatchdog();
           if (myToken === speechToken) {
+            if (visualState === "breathing") {
+              setEmotion("neutral");
+            }
             if (conversationActive && expectedSession === sessionToken) {
               endConversation();
             } else {
@@ -2677,6 +3434,7 @@
             const demoEmotion = DEMO_EMOTIONS[demoEmotionIndex % DEMO_EMOTIONS.length];
             demoEmotionIndex += 1;
             const demoReply = `Soy Omnius y escuché que dijiste: ${userText}. Estoy en modo demo; hacé doble toque en la pantalla para pegar tu clave gratuita de Gemini y charlar en vivo.`;
+            recordSessionEmotion(demoEmotion);
             setEmotion(demoEmotion);
             speak(demoReply, { resumeListening: true, expectedSession });
           }, 550);
@@ -2719,6 +3477,7 @@
           pushHistory("user", userText);
           pushHistory("model", cleanReply);
 
+          recordSessionEmotion(parsed.emotion);
           setEmotion(parsed.emotion);
           speak(cleanReply, { resumeListening: true, expectedSession });
         } catch (err) {
@@ -2779,6 +3538,7 @@
 
       function stopActiveIO() {
         clearAutoListenTimer();
+        clearBreathingFallbackTimer();
         abortThinking();
         stopListening(true);
         stopSpeaking();
@@ -2803,13 +3563,38 @@
         releaseWakeLock();
       }
 
+      function startCalmBreathingMode() {
+        endConversation();
+        const active = getActiveProfile();
+        const namePart = active.child ? `, ${active.child.name}` : "";
+        const calmRate = Math.max(MIN_VOICE_RATE, Math.min(0.85, active.rate));
+        recordSessionEmotion("warm");
+        setEmotion("warm");
+        setState("breathing");
+        speak(
+          `Hagamos una pausa tranquila${namePart}. Inhalamos despacito por la nariz... uno, dos, tres... y soltamos el aire suave. Una vez más: inhalamos despacito... y soltamos despacio. Muy bien.`,
+          {
+            resumeListening: false,
+            visualState: "breathing",
+            rateOverride: calmRate
+          }
+        );
+      }
+
       /* =====================================================================
-       * Gestos táctiles en toda la pantalla (1 toque / doble toque)
+       * Gestos táctiles en toda la pantalla (1 toque / doble toque / toque largo)
        * ===================================================================== */
       function clearPendingSingleTap() {
         if (singleTapTimerId !== null) {
           window.clearTimeout(singleTapTimerId);
           singleTapTimerId = null;
+        }
+      }
+
+      function clearLongPressTimer() {
+        if (longPressTimerId !== null) {
+          window.clearTimeout(longPressTimerId);
+          longPressTimerId = null;
         }
       }
 
@@ -2821,16 +3606,44 @@
         }
       }
 
+      if (stageEl) {
+        stageEl.addEventListener("contextmenu", (event) => {
+          event.preventDefault();
+        });
+      }
+
       document.addEventListener("pointerdown", (event) => {
         if (!event.isPrimary || settingsOpen) return;
         if (event.target && event.target.closest && event.target.closest("#settings-modal")) {
           return;
         }
+        clearLongPressTimer();
+        longPressTriggered = false;
         pointerDownInfo = {
           x: event.clientX,
           y: event.clientY,
           time: Date.now()
         };
+
+        longPressTimerId = window.setTimeout(() => {
+          longPressTimerId = null;
+          if (!pointerDownInfo || settingsOpen) return;
+          longPressTriggered = true;
+          clearPendingSingleTap();
+          lastTapTime = 0;
+          unlockSpeechSynthesis();
+          pulseFaceFeedback();
+          startCalmBreathingMode();
+        }, LONG_PRESS_MS);
+      }, { passive: true });
+
+      document.addEventListener("pointermove", (event) => {
+        if (!event.isPrimary || !pointerDownInfo) return;
+        const dx = event.clientX - pointerDownInfo.x;
+        const dy = event.clientY - pointerDownInfo.y;
+        if (Math.hypot(dx, dy) > MAX_TAP_MOVE_PX) {
+          clearLongPressTimer();
+        }
       }, { passive: true });
 
       function unlockSpeechSynthesis() {
@@ -2847,8 +3660,16 @@
       }
 
       document.addEventListener("pointerup", (event) => {
+        clearLongPressTimer();
         if (!event.isPrimary || !pointerDownInfo || settingsOpen) return;
         if (event.target && event.target.closest && event.target.closest("#settings-modal")) {
+          pointerDownInfo = null;
+          longPressTriggered = false;
+          return;
+        }
+
+        if (longPressTriggered) {
+          longPressTriggered = false;
           pointerDownInfo = null;
           return;
         }
@@ -2879,7 +3700,7 @@
 
         lastTapTime = now;
 
-        // Si hay sesión activa o está escuchando/pensando/hablando, cortar de inmediato en el primer toque
+        // Si hay sesión activa o está escuchando/pensando/hablando/respirando, cortar de inmediato en el primer toque
         if (conversationActive || state !== "idle") {
           clearPendingSingleTap();
           endConversation();
@@ -2894,12 +3715,16 @@
       }, { passive: true });
 
       document.addEventListener("pointercancel", () => {
+        clearLongPressTimer();
+        longPressTriggered = false;
         pointerDownInfo = null;
       }, { passive: true });
 
       // Si el usuario cambia de app o bloquea el teléfono, cortar sesión continua y restaurar historial al volver
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
+          clearLongPressTimer();
+          longPressTriggered = false;
           if (conversationActive || state !== "idle") {
             endConversation();
           }
