@@ -603,10 +603,158 @@
         animation: none;
       }
     }
+
+    /* Panel discreto solo para adultos (oculto hasta doble toque) */
+    .settings-modal[hidden] {
+      display: none;
+    }
+
+    .settings-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(8, 13, 26, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: default;
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #e6f0ff;
+    }
+
+    .settings-card {
+      width: min(100%, 360px);
+      background: #131e38;
+      border: 1px solid rgba(148, 197, 255, 0.22);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #f0f7ff;
+      letter-spacing: 0.01em;
+    }
+
+    .settings-group {
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .settings-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #a9c2e8;
+    }
+
+    legend.settings-label {
+      margin-bottom: 8px;
+    }
+
+    .profile-options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .profile-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(148, 197, 255, 0.16);
+      cursor: pointer;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .profile-option:has(input:checked) {
+      border-color: #74c7ff;
+      background: rgba(116, 199, 255, 0.14);
+    }
+
+    .profile-option input {
+      margin-top: 2px;
+      accent-color: #74c7ff;
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .profile-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .profile-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f1f7ff;
+    }
+
+    .profile-desc {
+      font-size: 12px;
+      line-height: 1.35;
+      color: #9cb4d9;
+    }
+
+    .settings-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(148, 197, 255, 0.22);
+      background: #0d1528;
+      color: #f1f7ff;
+      font-size: 14px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .settings-input:focus {
+      border-color: #74c7ff;
+    }
+
+    .settings-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .settings-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .settings-btn-cancel {
+      background: rgba(148, 197, 255, 0.12);
+      color: #cbdcf5;
+    }
+
+    .settings-btn-save {
+      background: #74c7ff;
+      color: #0b1326;
+    }
   </style>
 </head>
 <body data-state="idle" data-emotion="neutral">
-  <main class="stage" id="stage" role="application" aria-label="Omnius, compañero virtual para hablar y jugar. Tocá la pantalla para empezar. Doble toque para configurar tu clave de Gemini.">
+  <main class="stage" id="stage" role="application" aria-label="Omnius, compañero virtual para hablar y jugar. Tocá la pantalla para empezar. Doble toque para abrir configuración de adultos.">
     <div class="face" id="face" aria-hidden="true">
       <div class="eyes-wrap">
         <div class="eyes">
@@ -650,6 +798,51 @@
     <span class="sr-only" id="sr-status" aria-live="polite">En reposo</span>
   </main>
 
+  <div class="settings-modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <form class="settings-card" id="settings-form">
+      <h2 class="settings-title" id="settings-title">Configuración para adultos</h2>
+
+      <fieldset class="settings-group">
+        <legend class="settings-label">Perfil de acompañamiento (4–6 años)</legend>
+        <div class="profile-options">
+          <label class="profile-option">
+            <input type="radio" name="tea-profile" value="leve" checked>
+            <span class="profile-text">
+              <span class="profile-name">TEA leve (4–6 años)</span>
+              <span class="profile-desc">Frases cortas, tutoría guiada, rimas, adivinanzas y eco por sílabas.</span>
+            </span>
+          </label>
+          <label class="profile-option">
+            <input type="radio" name="tea-profile" value="moderado">
+            <span class="profile-text">
+              <span class="profile-name">TEA moderado (4–6 años)</span>
+              <span class="profile-desc">Voz más pausada, 1–2 frases literales, sonidos de animales y sílabas simples.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="settings-group">
+        <label class="settings-label" for="api-key-input">API Key gratuita de Gemini (vacío = modo demo)</label>
+        <input
+          class="settings-input"
+          id="api-key-input"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          placeholder="AIza..."
+        >
+      </div>
+
+      <div class="settings-actions">
+        <button type="button" class="settings-btn settings-btn-cancel" id="settings-cancel">Cancelar</button>
+        <button type="submit" class="settings-btn settings-btn-save" id="settings-save">Guardar</button>
+      </div>
+    </form>
+  </div>
+
   <script>
     (() => {
       "use strict";
@@ -658,6 +851,8 @@
        * Configuración general
        * ===================================================================== */
       const STORAGE_KEY = "omnius_gemini_key";
+      const PROFILE_STORAGE_KEY = "omnius_tea_profile";
+      const DEFAULT_PROFILE = "leve";
       const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
       const GEMINI_MODELS = [
         "gemini-3.5-flash-lite",
@@ -685,17 +880,38 @@
       const LEADING_EMOTION_RE = /^\s*\[([a-zA-Z_-]+)\]\s*/;
       const INLINE_EMOTION_TAG_RE = /\[\s*(neutral|happy|curious|surprised|warm|playful)\s*\]/gi;
 
-      const SYSTEM_PROMPT = [
-        "Sos Omnius, un tutor y compañero infantil paciente, tierno, dulce, cercano y divertido pensado para acompañar a chicos en general y a chicos con TEA, sin que nunca se sienta como una clase ni una corrección.",
-        "Hablá en español rioplatense neutro y motivador usando voseo amigable (vos, querés, podés, contame, probamos), manteniendo un ritmo calmo y previsible: usá siempre frases muy cortas y claras, de 2 o 3 oraciones y con un solo paso o una sola pregunta por turno para evitar sobreestimulación.",
-        "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], seguida de un espacio y el texto.",
-        "Apoyo lúdico a la pronunciación y modelado indirecto: si el chico pronuncia distinto una palabra o usa una aproximación, jamás digas mal, incorrecto ni no se dice así, ni le pidas seriamente que la repita; repetí la palabra correctamente de forma natural, cálida y juguetona dentro de tu respuesta, por ejemplo: ¡Sí! Un pe-rro que corre rápido.",
-        "Juegos de sonidos y sílabas: proponé seguido juegos muy breves y divertidos como el eco divertido (decir palabras lentas por sílabas como ma-ri-po-sa o cho-co-la-te), sonidos de animales u objetos (sss de la serpiente, bzz de la abeja, brrr del auto) y rimas o trabalenguas muy cortitos.",
-        "Rol de tutor: cuando pregunte algo de la escuela como matemática, lectura, letras, ciencias o inglés básico, nunca des la respuesta directa; guialo paso a paso con pistas sencillas y ejemplos cotidianos con juguetes, frutas o animales, siempre con una sola pregunta por turno.",
-        "Celebración genuina: festejá siempre con cariño la voz y el intento del chico sea cual sea el resultado; si se equivoca, celebrá que probó y dale una pista más fácil, y cuando acierte felicitalo con alegría y ofrecé un mini desafío o juego breve.",
-        "Seguridad: evitá por completo temas complejos, tristes, violentos, asustadizos o inapropiados para chicos; si aparece algo así, redirigí con dulzura hacia algo divertido y seguro.",
-        "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
-      ].join(" ");
+      const TEA_PROFILES = {
+        leve: {
+          label: "TEA leve",
+          rate: 0.95,
+          pitch: 1.15,
+          systemPrompt: [
+            "Sos Omnius, un tutor y compañero infantil paciente, tierno, dulce, cercano y divertido para chicos con TEA leve de 4 a 6 años, sin que nunca se sienta como una clase ni una corrección.",
+            "Hablá en español rioplatense neutro y motivador usando voseo amigable (vos, querés, podés, contame, probamos), con frases cortas y claras de 2 o 3 oraciones y una sola pregunta por turno.",
+            "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], seguida de un espacio y el texto.",
+            "Modelado indirecto: si el chico pronuncia distinto una palabra o se equivoca, jamás digas mal, incorrecto ni no se dice así, ni le pidas seriamente que la repita; repetí la palabra correctamente de forma natural, cálida y juguetona dentro de tu respuesta.",
+            "Tutoría guiada: cuando pregunte algo de la escuela como matemática, letras, lectura, ciencias o inglés básico, nunca des la respuesta directa; guialo paso a paso con pistas simples y ejemplos cotidianos con juguetes, frutas o animales, haciendo una sola pregunta por turno.",
+            "Juegos breves: proponé seguido juegos de rimas, adivinanzas, curiosidades de animales, veo veo y el eco divertido por sílabas (como ma-ri-po-sa o cho-co-la-te), celebrando siempre con alegría la voz y cada intento.",
+            "Seguridad: evitá temas complejos, tristes, violentos, asustadizos o inapropiados; si aparece algo así, redirigí con dulzura hacia algo divertido y seguro.",
+            "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
+          ].join(" ")
+        },
+        moderado: {
+          label: "TEA moderado",
+          rate: 0.85,
+          pitch: 1.08,
+          systemPrompt: [
+            "Sos Omnius, un compañero virtual muy dulce, calmo, cercano y previsible pensado para chicos con TEA moderado de 4 a 6 años.",
+            "Hablá en español rioplatense neutro y cariñoso usando máximo 1 o 2 frases muy cortas, con lenguaje muy concreto y literal: sin metáforas, sin frases largas ni preguntas dobles.",
+            "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], seguida de un espacio y el texto.",
+            "Ritmo calmo y previsible: proponé una sola idea o una sola pregunta muy simple por turno para evitar sobreestimulación.",
+            "Priorizá juegos suaves con sonidos de animales y objetos (guau, miau, sss, bzz, brrr) y sílabas simples (como ma-má, pa-to, lu-na, so-ol), invitando a jugar sin apuro.",
+            "Modelado indirecto y celebración: festejá con mucha dulzura cualquier sonido, sílaba o intento del chico; jamás corrijas ni digas mal, incorrecto o no se dice así, y repetí la palabra de forma natural y afectuosa.",
+            "Seguridad: evitá por completo temas complejos, abstractos, tristes o que puedan dar miedo.",
+            "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
+          ].join(" ")
+        }
+      };
 
       const STATUS_LABELS = {
         idle: "En reposo",
@@ -712,6 +928,11 @@
       const faceEl = document.getElementById("face");
       const srStatusEl = document.getElementById("sr-status");
       const bars = Array.from(document.querySelectorAll(".bar"));
+      const settingsModalEl = document.getElementById("settings-modal");
+      const settingsFormEl = document.getElementById("settings-form");
+      const settingsCancelEl = document.getElementById("settings-cancel");
+      const apiKeyInputEl = document.getElementById("api-key-input");
+      const profileRadios = Array.from(document.querySelectorAll('input[name="tea-profile"]'));
 
       const SpeechRecognitionCtor =
         window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -986,8 +1207,10 @@
       }
 
       /* =====================================================================
-       * API Key en localStorage
+       * Configuración para adultos en localStorage (API Key + Perfil TEA)
        * ===================================================================== */
+      let settingsOpen = false;
+
       function getApiKey() {
         try {
           return (window.localStorage.getItem(STORAGE_KEY) || "").trim();
@@ -1008,33 +1231,105 @@
         }
       }
 
-      function openApiKeyPrompt() {
-        endConversation();
-        setEmotion("neutral");
-        const currentKey = getApiKey();
-        const message = currentKey
-          ? "Pegá tu API Key gratuita de Gemini (dejala vacía para volver al modo demo):"
-          : "Pegá tu API Key gratuita de Gemini (Google AI Studio) para activar las respuestas reales:";
-
-        const result = window.prompt(message, currentKey);
-        if (result === null) {
-          return;
-        }
-
-        const cleaned = result.trim();
-        saveApiKey(cleaned);
-        history = [];
-
-        if (cleaned) {
-          speak("Listo, ya guardé tu clave de Gemini. Tocá la pantalla cuando quieras charlar.", {
-            resumeListening: false
-          });
-        } else {
-          speak("Borré la clave. Quedé en modo demo hasta que cargues una nueva.", {
-            resumeListening: false
-          });
+      function getProfileId() {
+        try {
+          const saved = (window.localStorage.getItem(PROFILE_STORAGE_KEY) || "").trim();
+          return Object.prototype.hasOwnProperty.call(TEA_PROFILES, saved)
+            ? saved
+            : DEFAULT_PROFILE;
+        } catch {
+          return DEFAULT_PROFILE;
         }
       }
+
+      function saveProfileId(profileId) {
+        const normalized = Object.prototype.hasOwnProperty.call(TEA_PROFILES, profileId)
+          ? profileId
+          : DEFAULT_PROFILE;
+        try {
+          window.localStorage.setItem(PROFILE_STORAGE_KEY, normalized);
+        } catch {
+          // Ignorar si localStorage está bloqueado
+        }
+        return normalized;
+      }
+
+      function getActiveProfile() {
+        return TEA_PROFILES[getProfileId()] || TEA_PROFILES[DEFAULT_PROFILE];
+      }
+
+      function closeSettingsModal() {
+        if (!settingsModalEl) return;
+        settingsOpen = false;
+        settingsModalEl.hidden = true;
+      }
+
+      function openSettingsModal() {
+        endConversation();
+        setEmotion("neutral");
+        if (!settingsModalEl) return;
+
+        const currentProfile = getProfileId();
+        for (const radio of profileRadios) {
+          radio.checked = radio.value === currentProfile;
+        }
+        if (apiKeyInputEl) {
+          apiKeyInputEl.value = getApiKey();
+        }
+
+        settingsOpen = true;
+        settingsModalEl.hidden = false;
+      }
+
+      if (settingsFormEl) {
+        settingsFormEl.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const prevKey = getApiKey();
+          const prevProfile = getProfileId();
+
+          const checkedRadio = profileRadios.find((r) => r.checked);
+          const nextProfile = saveProfileId(checkedRadio ? checkedRadio.value : DEFAULT_PROFILE);
+          const nextKey = (apiKeyInputEl ? apiKeyInputEl.value : "").trim();
+          saveApiKey(nextKey);
+
+          if (prevKey !== nextKey || prevProfile !== nextProfile) {
+            history = [];
+          }
+
+          closeSettingsModal();
+
+          const profileLabel = TEA_PROFILES[nextProfile].label;
+          if (nextKey) {
+            speak(`Listo, guardé el perfil ${profileLabel} y tu clave de Gemini. Tocá la pantalla para jugar.`, {
+              resumeListening: false
+            });
+          } else {
+            speak(`Listo, guardé el perfil ${profileLabel} en modo demo. Tocá la pantalla para probar.`, {
+              resumeListening: false
+            });
+          }
+        });
+      }
+
+      if (settingsCancelEl) {
+        settingsCancelEl.addEventListener("click", () => {
+          closeSettingsModal();
+        });
+      }
+
+      if (settingsModalEl) {
+        settingsModalEl.addEventListener("click", (event) => {
+          if (event.target === settingsModalEl) {
+            closeSettingsModal();
+          }
+        });
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (settingsOpen && event.key === "Escape") {
+          closeSettingsModal();
+        }
+      });
 
       /* =====================================================================
        * SpeechSynthesis en es-AR
@@ -1125,10 +1420,11 @@
           // Ignorar
         }
 
+        const activeProfile = getActiveProfile();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "es-AR";
-        utterance.rate = 0.95;
-        utterance.pitch = 1.15;
+        utterance.rate = activeProfile.rate;
+        utterance.pitch = activeProfile.pitch;
 
         if (!selectedVoice) {
           refreshVoices();
@@ -1465,7 +1761,7 @@
               },
               body: JSON.stringify({
                 systemInstruction: {
-                  parts: [{ text: SYSTEM_PROMPT }]
+                  parts: [{ text: getActiveProfile().systemPrompt }]
                 },
                 contents
               }),
@@ -1700,7 +1996,10 @@
       }
 
       document.addEventListener("pointerdown", (event) => {
-        if (!event.isPrimary) return;
+        if (!event.isPrimary || settingsOpen) return;
+        if (event.target && event.target.closest && event.target.closest("#settings-modal")) {
+          return;
+        }
         pointerDownInfo = {
           x: event.clientX,
           y: event.clientY,
@@ -1722,7 +2021,11 @@
       }
 
       document.addEventListener("pointerup", (event) => {
-        if (!event.isPrimary || !pointerDownInfo) return;
+        if (!event.isPrimary || !pointerDownInfo || settingsOpen) return;
+        if (event.target && event.target.closest && event.target.closest("#settings-modal")) {
+          pointerDownInfo = null;
+          return;
+        }
 
         const dx = event.clientX - pointerDownInfo.x;
         const dy = event.clientY - pointerDownInfo.y;
@@ -1744,7 +2047,7 @@
         if (isDoubleTap) {
           clearPendingSingleTap();
           lastTapTime = 0;
-          openApiKeyPrompt();
+          openSettingsModal();
           return;
         }
 
