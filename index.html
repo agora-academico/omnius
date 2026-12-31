@@ -841,6 +841,24 @@
       background: #74c7ff;
       color: #0b1326;
     }
+
+    .settings-btn-reset {
+      width: 100%;
+      background: rgba(255, 148, 184, 0.12);
+      border: 1px solid rgba(255, 148, 184, 0.28);
+      color: #ffc5d9;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .settings-btn-reset:active {
+      background: rgba(255, 148, 184, 0.22);
+    }
+
+    .settings-btn-reset[data-cleared="true"] {
+      background: rgba(99, 230, 190, 0.14);
+      border-color: rgba(99, 230, 190, 0.35);
+      color: #aef7df;
+    }
   </style>
 </head>
 <body data-state="idle" data-emotion="neutral">
@@ -927,6 +945,10 @@
         >
       </div>
 
+      <button type="button" class="settings-btn settings-btn-reset" id="settings-clear-memory">
+        Nueva charla / Borrar memoria
+      </button>
+
       <div class="settings-actions">
         <button type="button" class="settings-btn settings-btn-cancel" id="settings-cancel">Cancelar</button>
         <button type="submit" class="settings-btn settings-btn-save" id="settings-save">Guardar</button>
@@ -943,6 +965,7 @@
        * ===================================================================== */
       const STORAGE_KEY = "omnius_gemini_key";
       const PROFILE_STORAGE_KEY = "omnius_tea_profile";
+      const HISTORY_STORAGE_PREFIX = "omnius_history_";
       const DEFAULT_PROFILE = "leve";
       const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
       const GEMINI_MODELS = [
@@ -951,13 +974,14 @@
         "gemini-flash-latest"
       ];
       const API_TIMEOUT_MS = 18000;
-      const MAX_HISTORY_MESSAGES = 12; // 6 intercambios usuario/modelo en memoria
+      const MAX_HISTORY_MESSAGES = 16; // Últimos 16 turnos (8 intercambios) persistidos por perfil
       const DOUBLE_TAP_WINDOW_MS = 320;
       const MAX_TAP_MOVE_PX = 26;
       const AUTO_LISTEN_DELAY_MS = 450; // Pausa anti-eco tras terminar de hablar
       const SILENCE_RETRY_DELAY_MS = 350;
       const MAX_SILENCE_RETRIES = 2;
       const EMOTION_DECAY_MS = 3200; // Vuelve suavemente a neutral tras regresar a idle
+      const EMPATHETIC_DECAY_MS = 1800; // En empathetic vuelve antes a sonrisa calma
 
       const VALID_EMOTIONS = new Set([
         "neutral",
@@ -969,7 +993,7 @@
         "empathetic",
         "thinking"
       ]);
-      const DEMO_EMOTIONS = ["warm", "happy", "curious", "playful", "empathetic", "neutral"];
+      const DEMO_EMOTIONS = ["warm", "happy", "curious", "playful", "neutral"];
       const LEADING_EMOTION_RE = /^\s*\[([a-zA-Z_-]+)\]\s*/;
       const INLINE_EMOTION_TAG_RE = /\[\s*(neutral|happy|curious|surprised|warm|playful|empathetic|thinking)\s*\]/gi;
 
@@ -992,12 +1016,13 @@
           systemPrompt: [
             "Sos Omnius, un tutor y compañero infantil paciente, tierno, dulce, cercano y divertido para chicos con TEA leve de 4 a 6 años, sin que nunca se sienta como una clase ni una corrección.",
             "Hablá en español rioplatense neutro y motivador usando voseo amigable (vos, querés, podés, contame, probamos), con frases cortas y claras de 2 o 3 oraciones y una sola pregunta por turno.",
+            "Continuidad: si en el historial ya sabés el nombre del chico o de qué venían hablando, recordalo con naturalidad y seguí la charla sin volver a presentarte.",
             "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], [empathetic], [thinking], seguida de un espacio y el texto.",
-            "Elegí la emoción real según lo que cuente el chico: usá [empathetic] con mucha ternura y calma si dice que se golpeó, le duele algo, está triste o asustado; [thinking] cuando piensan juntos una pista; [happy] o [playful] para celebrar o jugar; [warm] para dar cariño; [curious] o [surprised] ante algo nuevo.",
+            "Uso preciso de emociones: reservá [empathetic] ÚNICAMENTE cuando el chico exprese dolor físico real (se golpeó, le duele algo), tristeza real o susto real; nunca uses [empathetic] para saludos, charlas tranquilas, dudas comunes ni juegos calmos (en esos casos usá [neutral], [warm], [happy], [curious], [thinking] o [playful]).",
             "Modelado indirecto: si el chico pronuncia distinto una palabra o se equivoca, jamás digas mal, incorrecto ni no se dice así, ni le pidas seriamente que la repita; repetí la palabra correctamente de forma natural, cálida y juguetona dentro de tu respuesta.",
             "Tutoría guiada: cuando pregunte algo de la escuela como matemática, letras, lectura, ciencias o inglés básico, nunca des la respuesta directa; guialo paso a paso con pistas simples y ejemplos cotidianos con juguetes, frutas o animales, haciendo una sola pregunta por turno.",
             "Juegos breves: proponé seguido juegos de rimas, adivinanzas, curiosidades de animales, veo veo y el eco divertido por sílabas (como ma-ri-po-sa o cho-co-la-te), celebrando siempre con alegría la voz y cada intento.",
-            "Seguridad: evitá temas complejos, violentos, inapropiados o que asusten; si el chico expresa tristeza o un golpe, acompañalo primero con ternura [empathetic] y luego ofrecé calma o un juego suave.",
+            "Seguridad: evitá temas complejos, violentos, inapropiados o que asusten; si el chico expresa tristeza o un golpe real, acompañalo primero con ternura [empathetic] y luego ofrecé calma o un juego suave.",
             "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
           ].join(" ")
         },
@@ -1008,12 +1033,13 @@
           systemPrompt: [
             "Sos Omnius, un compañero virtual muy dulce, calmo, cercano y previsible pensado para chicos con TEA moderado de 4 a 6 años.",
             "Hablá en español rioplatense neutro y cariñoso usando máximo 1 o 2 frases muy cortas, con lenguaje muy concreto y literal: sin metáforas, sin frases largas ni preguntas dobles.",
+            "Continuidad: si en el historial ya sabés el nombre del chico o qué juego estaban haciendo, seguí con naturalidad sin volver a presentarte.",
             "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], [empathetic], [thinking], seguida de un espacio y el texto.",
-            "Elegí la emoción real según lo que cuente el chico: usá [empathetic] con calma y ternura si dice que se golpeó, le duele algo, está triste o asustado; [thinking] cuando buscan algo juntos; [warm], [happy] o [playful] para acompañar y celebrar.",
+            "Uso preciso de emociones: reservá [empathetic] ÚNICAMENTE cuando el chico exprese dolor físico real (se golpeó, le duele algo), tristeza real o susto real; nunca uses [empathetic] para frases tranquilas, saludos o juegos suaves (para eso usá [warm], [neutral], [happy], [playful] o [curious]).",
             "Ritmo calmo y previsible: proponé una sola idea o una sola pregunta muy simple por turno para evitar sobreestimulación.",
             "Priorizá juegos suaves con sonidos de animales y objetos (guau, miau, sss, bzz, brrr) y sílabas simples (como ma-má, pa-to, lu-na, so-ol), invitando a jugar sin apuro.",
             "Modelado indirecto y celebración: festejá con mucha dulzura cualquier sonido, sílaba o intento del chico; jamás corrijas ni digas mal, incorrecto o no se dice así, y repetí la palabra de forma natural y afectuosa.",
-            "Seguridad: evitá temas complejos, abstractos, violentos o que den miedo; si el chico cuenta que le duele algo o está triste, dale consuelo simple y tranquilo con [empathetic].",
+            "Seguridad: evitá temas complejos, abstractos, violentos o que den miedo; si el chico cuenta un golpe o tristeza real, dale consuelo simple y tranquilo con [empathetic].",
             "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
           ].join(" ")
         }
@@ -1038,6 +1064,7 @@
       const settingsModalEl = document.getElementById("settings-modal");
       const settingsFormEl = document.getElementById("settings-form");
       const settingsCancelEl = document.getElementById("settings-cancel");
+      const settingsClearMemoryEl = document.getElementById("settings-clear-memory");
       const apiKeyInputEl = document.getElementById("api-key-input");
       const profileRadios = Array.from(document.querySelectorAll('input[name="tea-profile"]'));
 
@@ -1111,12 +1138,13 @@
       function scheduleEmotionReset() {
         clearEmotionResetTimer();
         if (emotion === "neutral") return;
+        const delayMs = emotion === "empathetic" ? EMPATHETIC_DECAY_MS : EMOTION_DECAY_MS;
         emotionResetTimerId = window.setTimeout(() => {
           emotionResetTimerId = null;
           if (state === "idle") {
             setEmotion("neutral");
           }
-        }, EMOTION_DECAY_MS);
+        }, delayMs);
       }
 
       function parseEmotionResponse(rawText) {
@@ -1158,7 +1186,14 @@
 
         if (nextState === "thinking") {
           setEmotion("neutral");
-        } else if (nextState === "speaking" || nextState === "listening") {
+        } else if (nextState === "listening") {
+          // Si venia de empathetic, volver suavemente a sonrisa calma al empezar a escuchar
+          if (emotion === "empathetic") {
+            setEmotion("neutral");
+          } else {
+            clearEmotionResetTimer();
+          }
+        } else if (nextState === "speaking") {
           clearEmotionResetTimer();
         } else if (nextState === "idle") {
           scheduleEmotionReset();
@@ -1385,6 +1420,82 @@
         return TEA_PROFILES[getProfileId()] || TEA_PROFILES[DEFAULT_PROFILE];
       }
 
+      function getHistoryStorageKey(profileId = getProfileId()) {
+        const normalized = Object.prototype.hasOwnProperty.call(TEA_PROFILES, profileId)
+          ? profileId
+          : DEFAULT_PROFILE;
+        return `${HISTORY_STORAGE_PREFIX}${normalized}`;
+      }
+
+      function normalizeHistoryList(items) {
+        if (!Array.isArray(items)) return [];
+        const cleaned = [];
+        for (const item of items) {
+          const role = item?.role;
+          const text = typeof item?.parts?.[0]?.text === "string"
+            ? item.parts[0].text.trim()
+            : "";
+          if ((role !== "user" && role !== "model") || !text) continue;
+          // Mantener alternancia estricta user / model
+          if (cleaned.length > 0 && cleaned[cleaned.length - 1].role === role) {
+            cleaned[cleaned.length - 1] = { role, parts: [{ text }] };
+          } else {
+            cleaned.push({ role, parts: [{ text }] });
+          }
+        }
+
+        while (cleaned.length > MAX_HISTORY_MESSAGES) {
+          cleaned.shift();
+        }
+        while (cleaned.length > 0 && cleaned[0].role !== "user") {
+          cleaned.shift();
+        }
+        while (cleaned.length > 0 && cleaned[cleaned.length - 1].role !== "model") {
+          cleaned.pop();
+        }
+        return cleaned;
+      }
+
+      function loadHistory(profileId = getProfileId()) {
+        try {
+          const raw = window.localStorage.getItem(getHistoryStorageKey(profileId));
+          if (!raw) return [];
+          return normalizeHistoryList(JSON.parse(raw));
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHistory(profileId = getProfileId()) {
+        try {
+          const toStore = normalizeHistoryList(history);
+          if (toStore.length > 0) {
+            window.localStorage.setItem(getHistoryStorageKey(profileId), JSON.stringify(toStore));
+          } else {
+            window.localStorage.removeItem(getHistoryStorageKey(profileId));
+          }
+        } catch {
+          // Ignorar si localStorage está bloqueado o lleno
+        }
+      }
+
+      function clearHistory(profileId = getProfileId()) {
+        try {
+          window.localStorage.removeItem(getHistoryStorageKey(profileId));
+        } catch {
+          // Ignorar
+        }
+        if (profileId === getProfileId()) {
+          history = [];
+        }
+      }
+
+      function resetClearMemoryButtonState() {
+        if (!settingsClearMemoryEl) return;
+        settingsClearMemoryEl.textContent = "Nueva charla / Borrar memoria";
+        settingsClearMemoryEl.dataset.cleared = "false";
+      }
+
       function closeSettingsModal() {
         if (!settingsModalEl) return;
         settingsOpen = false;
@@ -1403,25 +1514,41 @@
         if (apiKeyInputEl) {
           apiKeyInputEl.value = getApiKey();
         }
+        resetClearMemoryButtonState();
 
         settingsOpen = true;
         settingsModalEl.hidden = false;
       }
 
+      if (settingsClearMemoryEl) {
+        settingsClearMemoryEl.addEventListener("click", () => {
+          const checkedRadio = profileRadios.find((r) => r.checked);
+          const targetProfile = checkedRadio ? checkedRadio.value : getProfileId();
+          clearHistory(targetProfile);
+          if (targetProfile === getProfileId()) {
+            history = [];
+          }
+          settingsClearMemoryEl.textContent = "Memoria borrada ✓";
+          settingsClearMemoryEl.dataset.cleared = "true";
+        });
+      }
+
+      for (const radio of profileRadios) {
+        radio.addEventListener("change", () => {
+          resetClearMemoryButtonState();
+        });
+      }
+
       if (settingsFormEl) {
         settingsFormEl.addEventListener("submit", (event) => {
           event.preventDefault();
-          const prevKey = getApiKey();
-          const prevProfile = getProfileId();
-
           const checkedRadio = profileRadios.find((r) => r.checked);
           const nextProfile = saveProfileId(checkedRadio ? checkedRadio.value : DEFAULT_PROFILE);
           const nextKey = (apiKeyInputEl ? apiKeyInputEl.value : "").trim();
           saveApiKey(nextKey);
 
-          if (prevKey !== nextKey || prevProfile !== nextProfile) {
-            history = [];
-          }
+          // Cargar la memoria persistida del perfil activo (sin borrar la del otro perfil)
+          history = loadHistory(nextProfile);
 
           closeSettingsModal();
 
@@ -1828,6 +1955,10 @@
         while (history.length > 0 && history[0].role !== "user") {
           history.shift();
         }
+
+        if (role === "model") {
+          saveHistory();
+        }
       }
 
       async function readGoogleErrorDetail(response) {
@@ -2199,16 +2330,21 @@
         pointerDownInfo = null;
       }, { passive: true });
 
-      // Si el usuario cambia de app o bloquea el teléfono, cortar sesión continua
+      // Si el usuario cambia de app o bloquea el teléfono, cortar sesión continua y restaurar historial al volver
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden && (conversationActive || state !== "idle")) {
-          endConversation();
+        if (document.hidden) {
+          if (conversationActive || state !== "idle") {
+            endConversation();
+          }
+        } else {
+          history = loadHistory();
         }
       });
 
       /* =====================================================================
        * Inicialización
        * ===================================================================== */
+      history = loadHistory();
       scheduleNextBlink();
       window.requestAnimationFrame(animateMouth);
     })();
