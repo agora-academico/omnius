@@ -1065,6 +1065,17 @@
       color: #9cb4d9;
     }
 
+    .age-band-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: #a7d4ff;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(116, 199, 255, 0.12);
+      border: 1px solid rgba(116, 199, 255, 0.22);
+      align-self: flex-start;
+    }
+
     .rate-field {
       display: flex;
       flex-direction: column;
@@ -1362,17 +1373,18 @@
               class="settings-input"
               id="child-age-input"
               type="number"
-              min="2"
-              max="14"
+              min="4"
+              max="12"
               inputmode="numeric"
-              placeholder="Edad"
+              placeholder="Edad (4–12)"
             >
             <select class="settings-select" id="child-mode-select" aria-label="Nivel o modo">
               <option value="leve">TEA leve</option>
               <option value="moderado">TEA moderado</option>
-              <option value="general">Tutor infantil general</option>
+              <option value="general">General (tutor)</option>
             </select>
           </div>
+          <div class="age-band-hint" id="child-age-band-hint">Inicial · voz dulce</div>
           <div class="rate-field">
             <div class="rate-head">
               <label class="settings-sublabel" for="child-rate-input">Velocidad de voz</label>
@@ -1618,7 +1630,7 @@
           ].join(" ")
         },
         general: {
-          label: "Tutor infantil general",
+          label: "General",
           rate: 0.95,
           pitch: 1.15,
           systemPrompt: [
@@ -1633,6 +1645,58 @@
             "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
           ].join(" ")
         }
+      };
+
+      const AGE_BANDS = {
+        inicial: {
+          key: "inicial",
+          label: "Inicial",
+          hint: "Inicial · voz dulce",
+          pitch: 1.15,
+          suggestedRate: 0.95
+        },
+        primaria_inicial: {
+          key: "primaria_inicial",
+          label: "Primaria inicial",
+          hint: "Primaria · voz amigable",
+          pitch: 1.05,
+          suggestedRate: 0.98,
+          systemPrompt: [
+            "Sos Omnius, un tutor escolar y compañero virtual amigable, claro, paciente y respetuoso para chicos de 7 a 9 años (primaria inicial).",
+            "Usá un tono cercano y amable en español rioplatense natural (voseo: vos, querés, podés, probemos, contame), SIN diminutivos excesivos ni voz de bebé.",
+            "Respondé en 2 o 3 oraciones claras y fáciles de escuchar en voz alta, avanzando paso a paso con una sola pregunta guía por turno.",
+            "Continuidad: si en el historial ya sabés su nombre o el tema que estaban trabajando, seguí con naturalidad sin volver a presentarte.",
+            "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], [empathetic], [thinking], seguida de un espacio y el texto.",
+            "Uso preciso de emociones: reservá [empathetic] ÚNICAMENTE cuando exprese dolor físico real, tristeza real o susto real; para charlas escolares, dudas o juegos usá [neutral], [warm], [happy], [curious], [thinking] o [playful].",
+            "Tutoría escolar guiada: ayudá en lectura, lengua, gramática básica (sustantivos, adjetivos, verbos, puntuación simple) y matemática inicial (sumas, restas, multiplicaciones y problemas cotidianos) sin dar la respuesta directa; guiá con pistas claras y ejemplos cotidianos.",
+            "Manejo del error: si se equivoca, nunca digas mal o incorrecto de forma seca; valorá su razonamiento y ofrecé una pista más simple para que lo descubra.",
+            "Seguridad: evitá temas inapropiados o asustadizos; no uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
+          ].join(" ")
+        },
+        primaria_superior: {
+          key: "primaria_superior",
+          label: "Primaria superior",
+          hint: "Preadolescente · voz natural",
+          pitch: 0.98,
+          suggestedRate: 1.0,
+          systemPrompt: [
+            "Sos Omnius, un compañero de estudio y tutor escolar paciente, claro y respetuoso para estudiantes de 10 a 12 años (primaria superior).",
+            "Usá un tono natural, calmo y directo de compañero de estudio en español rioplatense natural (voseo: vos, podés, fijate, probemos), con CERO tono infantil y sin diminutivos innecesarios.",
+            "Respondé de forma concisa y estructurada para escucharse en voz alta (2 a 4 oraciones claras), planteando una pregunta guía por turno para que el estudiante razone.",
+            "Continuidad: si en el historial ya sabés su nombre o el ejercicio que estaban resolviendo, continuá con naturalidad sin volver a presentarte.",
+            "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], [empathetic], [thinking], seguida de un espacio y el texto.",
+            "Uso preciso de emociones: reservá [empathetic] ÚNICAMENTE cuando exprese dolor físico real, tristeza real o susto real; para estudio, dudas o conversación cotidiana usá [neutral], [curious], [thinking], [warm], [happy] o [playful].",
+            "Tutoría escolar estructurada: acompañá paso a paso en comprensión lectora, ortografía, gramática (tiempos verbales, clases de palabras, análisis simple de oraciones), divisiones, fracciones y problemas matemáticos; nunca des el resultado final directo, guiá el razonamiento con pistas claras y preguntas concretas.",
+            "Manejo del error: si se equivoca, nunca respondas de forma seca; señalá qué parte está bien pensada y guiá el paso donde revisar el cálculo o la regla.",
+            "Seguridad: mantené un entorno seguro y adecuado a su edad; no uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
+          ].join(" ")
+        }
+      };
+
+      const SCHOOL_MODE_GUIDANCE = {
+        leve: "Adaptación TEA leve: mantené consignas claras, ordenadas y previsibles, un solo paso o pregunta por turno, y si hay un error de expresión o pronunciación acompañá con modelado indirecto natural sin corregir de forma seca.",
+        moderado: "Adaptación TEA moderado: usá máximo 1 o 2 frases muy cortas, lenguaje concreto y literal sin metáforas ni preguntas dobles, ritmo calmo y previsible, validando siempre cada intento con amabilidad y sin corregir de forma seca.",
+        general: "Modo tutor escolar general: combiná explicaciones claras paso a paso con ejemplos cotidianos y pequeños desafíos motivadores."
       };
 
       const STATUS_LABELS = {
@@ -1666,6 +1730,7 @@
       const childEditorTitleEl = document.getElementById("child-editor-title");
       const childNameInputEl = document.getElementById("child-name-input");
       const childAgeInputEl = document.getElementById("child-age-input");
+      const childAgeBandHintEl = document.getElementById("child-age-band-hint");
       const childModeSelectEl = document.getElementById("child-mode-select");
       const childRateInputEl = document.getElementById("child-rate-input");
       const childRateValueEl = document.getElementById("child-rate-value");
@@ -2019,18 +2084,40 @@
           : DEFAULT_PROFILE;
       }
 
-      function getDefaultRateForMode(mode) {
+      function getAgeBand(age, mode = DEFAULT_PROFILE) {
         const normalizedMode = normalizeMode(mode);
-        return (TEA_PROFILES[normalizedMode] || TEA_PROFILES[DEFAULT_PROFILE]).rate;
+        const parsedAge = Number.parseInt(age, 10);
+
+        if (Number.isFinite(parsedAge) && parsedAge >= 10) {
+          return {
+            ...AGE_BANDS.primaria_superior
+          };
+        }
+
+        if (Number.isFinite(parsedAge) && parsedAge >= 7) {
+          return {
+            ...AGE_BANDS.primaria_inicial
+          };
+        }
+
+        return {
+          ...AGE_BANDS.inicial,
+          pitch: normalizedMode === "moderado" ? 1.08 : 1.15,
+          suggestedRate: normalizedMode === "moderado" ? 0.85 : 0.95
+        };
       }
 
-      function normalizeVoiceRate(rawRate, mode = DEFAULT_PROFILE) {
+      function getDefaultRateForMode(mode, age = null) {
+        return getAgeBand(age, mode).suggestedRate;
+      }
+
+      function normalizeVoiceRate(rawRate, mode = DEFAULT_PROFILE, age = null) {
         const parsed = typeof rawRate === "number" ? rawRate : Number.parseFloat(rawRate);
         if (!Number.isFinite(parsed)) {
-          return getDefaultRateForMode(mode);
+          return getDefaultRateForMode(mode, age);
         }
         const clamped = Math.max(MIN_VOICE_RATE, Math.min(MAX_VOICE_RATE, parsed));
-        return Math.round(clamped * 20) / 20;
+        return Math.round(clamped * 100) / 100;
       }
 
       function formatVoiceRate(rate) {
@@ -2081,10 +2168,24 @@
         const parsedAge = Number.parseInt(raw.age, 10);
         const age = Number.isFinite(parsedAge) && parsedAge >= 2 && parsedAge <= 14 ? parsedAge : null;
         const mode = normalizeMode(raw.mode);
-        const rate = normalizeVoiceRate(raw.rate, mode);
+        const band = getAgeBand(age, mode);
+        const parsedRate = typeof raw.rate === "number" ? raw.rate : Number.parseFloat(raw.rate);
+        const baseModeRate = (TEA_PROFILES[mode] || TEA_PROFILES[DEFAULT_PROFILE]).rate;
+        let rateCustom = false;
+        if (typeof raw.rateCustom === "boolean") {
+          rateCustom = raw.rateCustom;
+        } else if (Number.isFinite(parsedRate)) {
+          const normalizedLegacy = normalizeVoiceRate(parsedRate, mode, age);
+          rateCustom =
+            Math.abs(normalizedLegacy - band.suggestedRate) > 0.001 &&
+            Math.abs(normalizedLegacy - baseModeRate) > 0.001;
+        }
+        const rate = rateCustom
+          ? normalizeVoiceRate(parsedRate, mode, age)
+          : band.suggestedRate;
         const focus = normalizeFocusList(raw.focus);
         const note = typeof raw.note === "string" ? raw.note.trim().slice(0, 180) : "";
-        return { id, name, age, mode, rate, focus, note };
+        return { id, name, age, mode, rate, rateCustom, focus, note };
       }
 
       function getChildProfiles() {
@@ -2158,10 +2259,17 @@
             label: baseMode.label,
             rate: baseMode.rate,
             pitch: baseMode.pitch,
+            ageBand: "inicial",
             systemPrompt: baseMode.systemPrompt,
             child: null
           };
         }
+
+        const band = getAgeBand(child.age, modeKey);
+        const effectiveRate = child.rateCustom
+          ? normalizeVoiceRate(child.rate, modeKey, child.age)
+          : band.suggestedRate;
+        const effectivePitch = band.pitch;
 
         const ageText = child.age ? `, tiene ${child.age} años` : "";
         const noteText = child.note
@@ -2171,18 +2279,29 @@
           .map((key) => FOCUS_OPTIONS[key]?.prompt)
           .filter(Boolean);
         const focusText = focusPrompts.length > 0
-          ? ` Enfoque prioritario para la sesión de hoy: ${focusPrompts.join("; ")}. Adaptá tus juegos, preguntas y actividades de esta charla a esas prioridades.`
+          ? ` Enfoque prioritario para la sesión de hoy: ${focusPrompts.join("; ")}. Adaptá tus propuestas, preguntas y actividades de esta charla a esas prioridades y a su edad.`
           : "";
-        const childContext =
+
+        let basePrompt = baseMode.systemPrompt;
+        let childContext =
           `Datos del niño con quien estás hablando ahora: se llama ${child.name}${ageText}.${noteText}${focusText} ` +
           "Usá su nombre de forma natural y cariñosa para saludarlo, acompañarlo y adaptar tus juegos e historias a su edad y gustos.";
+
+        if (band.key === "primaria_inicial" || band.key === "primaria_superior") {
+          const modeGuidance = SCHOOL_MODE_GUIDANCE[modeKey] || SCHOOL_MODE_GUIDANCE.general;
+          basePrompt = `${band.systemPrompt} ${modeGuidance}`;
+          childContext =
+            `Datos del estudiante con quien estás hablando ahora: se llama ${child.name}${ageText}.${noteText}${focusText} ` +
+            "Usá su nombre de forma natural y respetuosa para saludarlo, acompañarlo en sus tareas y adaptar los ejemplos a su edad e intereses.";
+        }
 
         return {
           id: child.id,
           label: `${child.name} (${baseMode.label})`,
-          rate: normalizeVoiceRate(child.rate, modeKey),
-          pitch: baseMode.pitch,
-          systemPrompt: `${baseMode.systemPrompt} ${childContext}`,
+          rate: effectiveRate,
+          pitch: effectivePitch,
+          ageBand: band.key,
+          systemPrompt: `${basePrompt} ${childContext}`,
           child
         };
       }
@@ -2491,10 +2610,23 @@
       function updateChildRateUI(rateValue) {
         const normalized = normalizeVoiceRate(rateValue);
         if (childRateInputEl) {
-          childRateInputEl.value = normalized.toFixed(2);
+          const snappedSlider = Math.round(normalized * 20) / 20;
+          childRateInputEl.value = snappedSlider.toFixed(2);
         }
         if (childRateValueEl) {
           childRateValueEl.textContent = formatVoiceRate(normalized);
+        }
+      }
+
+      function updateChildAgeBandUI() {
+        const mode = normalizeMode(childModeSelectEl ? childModeSelectEl.value : DEFAULT_PROFILE);
+        const ageVal = childAgeInputEl ? childAgeInputEl.value : "";
+        const band = getAgeBand(ageVal, mode);
+        if (childAgeBandHintEl) {
+          childAgeBandHintEl.textContent = band.hint;
+        }
+        if (!childRateTouched) {
+          updateChildRateUI(band.suggestedRate);
         }
       }
 
@@ -2509,19 +2641,22 @@
       function openChildEditor(profile = null) {
         if (!childEditorEl) return;
         editingChildId = profile ? profile.id : null;
-        childRateTouched = Boolean(profile);
+        childRateTouched = Boolean(profile && profile.rateCustom);
         if (childEditorTitleEl) {
-          childEditorTitleEl.textContent = profile ? `Editar a ${profile.name}` : "Nuevo perfil de niño";
+          childEditorTitleEl.textContent = profile ? `Editar a ${profile.name}` : "Nuevo perfil";
         }
         const mode = profile ? normalizeMode(profile.mode) : DEFAULT_PROFILE;
-        const rate = profile
-          ? normalizeVoiceRate(profile.rate, mode)
-          : getDefaultRateForMode(mode);
+        const age = profile && profile.age ? profile.age : 5;
+        const band = getAgeBand(age, mode);
+        const rate = profile && profile.rateCustom
+          ? normalizeVoiceRate(profile.rate, mode, age)
+          : band.suggestedRate;
         const focusSet = new Set(profile ? normalizeFocusList(profile.focus) : []);
 
         if (childNameInputEl) childNameInputEl.value = profile ? profile.name : "";
-        if (childAgeInputEl) childAgeInputEl.value = profile && profile.age ? String(profile.age) : "5";
+        if (childAgeInputEl) childAgeInputEl.value = String(age);
         if (childModeSelectEl) childModeSelectEl.value = mode;
+        if (childAgeBandHintEl) childAgeBandHintEl.textContent = band.hint;
         updateChildRateUI(rate);
         for (const checkbox of childFocusCheckboxes) {
           checkbox.checked = focusSet.has(checkbox.value);
@@ -2552,7 +2687,7 @@
         if (profiles.length === 0) {
           const emptyEl = document.createElement("p");
           emptyEl.className = "child-empty";
-          emptyEl.textContent = "Todavía no hay niños cargados. Podés crear perfiles con nombre y gustos o usar el modo por defecto.";
+          emptyEl.textContent = "Todavía no hay perfiles cargados. Podés crear perfiles con nombre, edad (4–12) y gustos o usar el modo por defecto.";
           childListEl.appendChild(emptyEl);
           resetClearMemoryButtonState();
           renderSessionLog();
@@ -2589,7 +2724,11 @@
           const subSpan = document.createElement("span");
           subSpan.className = "child-sub";
           const modeLabel = (TEA_PROFILES[profile.mode] || TEA_PROFILES[DEFAULT_PROFILE]).label;
-          const rateLabel = formatVoiceRate(normalizeVoiceRate(profile.rate, profile.mode));
+          const band = getAgeBand(profile.age, profile.mode);
+          const effectiveRate = profile.rateCustom
+            ? normalizeVoiceRate(profile.rate, profile.mode, profile.age)
+            : band.suggestedRate;
+          const rateLabel = formatVoiceRate(effectiveRate);
           subSpan.textContent = profile.age
             ? `${profile.age} años · ${modeLabel} · ${rateLabel}`
             : `${modeLabel} · ${rateLabel}`;
@@ -2673,9 +2812,17 @@
 
         const rawAge = childAgeInputEl ? childAgeInputEl.value : "";
         const parsedAge = Number.parseInt(rawAge, 10);
-        const age = Number.isFinite(parsedAge) && parsedAge >= 2 && parsedAge <= 14 ? parsedAge : null;
+        const age = Number.isFinite(parsedAge) && parsedAge >= 4 && parsedAge <= 12
+          ? parsedAge
+          : Number.isFinite(parsedAge) && parsedAge >= 2 && parsedAge <= 14
+            ? parsedAge
+            : null;
         const mode = normalizeMode(childModeSelectEl ? childModeSelectEl.value : DEFAULT_PROFILE);
-        const rate = normalizeVoiceRate(childRateInputEl ? childRateInputEl.value : getDefaultRateForMode(mode), mode);
+        const band = getAgeBand(age, mode);
+        const rateCustom = childRateTouched;
+        const rate = rateCustom
+          ? normalizeVoiceRate(childRateInputEl ? childRateInputEl.value : band.suggestedRate, mode, age)
+          : band.suggestedRate;
         const focus = normalizeFocusList(
           childFocusCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value)
         );
@@ -2687,14 +2834,14 @@
         if (editingChildId) {
           const idx = profiles.findIndex((p) => p.id === editingChildId);
           if (idx >= 0) {
-            profiles[idx] = { id: editingChildId, name, age, mode, rate, focus, note };
+            profiles[idx] = { id: editingChildId, name, age, mode, rate, rateCustom, focus, note };
           } else {
             savedId = generateChildId();
-            profiles.push({ id: savedId, name, age, mode, rate, focus, note });
+            profiles.push({ id: savedId, name, age, mode, rate, rateCustom, focus, note });
           }
         } else {
           savedId = generateChildId();
-          profiles.push({ id: savedId, name, age, mode, rate, focus, note });
+          profiles.push({ id: savedId, name, age, mode, rate, rateCustom, focus, note });
         }
 
         saveChildProfiles(profiles);
@@ -2747,11 +2894,18 @@
         });
       }
 
+      if (childAgeInputEl) {
+        childAgeInputEl.addEventListener("input", () => {
+          updateChildAgeBandUI();
+        });
+        childAgeInputEl.addEventListener("change", () => {
+          updateChildAgeBandUI();
+        });
+      }
+
       if (childModeSelectEl) {
         childModeSelectEl.addEventListener("change", () => {
-          if (!childRateTouched) {
-            updateChildRateUI(getDefaultRateForMode(childModeSelectEl.value));
-          }
+          updateChildAgeBandUI();
         });
       }
 
