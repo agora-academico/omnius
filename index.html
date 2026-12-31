@@ -43,12 +43,10 @@
       --gaze-y: 0px;
       --blink-y: 1;
 
-      /* Modificadores simétricos de emoción (sin guiños ni deformaciones asimétricas) */
+      /* Modificadores simétricos de emoción (sin guiños ni recortes) */
       --emo-sx: 1;
       --emo-sy: 1;
       --emo-y: 0px;
-      --smile-arc-opacity: 0;
-      --smile-arc-y: 28%;
       --smile-scale-x: 1;
       --smile-scale-y: 1;
     }
@@ -152,10 +150,9 @@
       --face-core: #fff4e0;
       --face-mid: #ffbe8f;
       --face-glow-rgb: 255, 190, 143;
-      --emo-sx: 1.04;
-      --emo-sy: 0.96;
-      --smile-arc-opacity: 0.92;
-      --smile-arc-y: -30%;
+      --emo-sx: 1.05;
+      --emo-sy: 1.03;
+      --emo-y: -2px;
       --cheek-opacity: 0.86;
       --cheek-scale: 1.15;
       --smile-scale-x: 1.1;
@@ -206,10 +203,8 @@
       --face-core: #ffefe4;
       --face-mid: #ffb08e;
       --face-glow-rgb: 255, 176, 142;
-      --emo-sx: 1.02;
-      --emo-sy: 0.96;
-      --smile-arc-opacity: 0.65;
-      --smile-arc-y: -16%;
+      --emo-sx: 1.03;
+      --emo-sy: 1.01;
       --cheek-opacity: 0.82;
       --cheek-scale: 1.12;
       --smile-scale-x: 1.05;
@@ -232,10 +227,8 @@
       --face-mid: #72e6d0;
       --face-glow-rgb: 114, 230, 208;
       --emo-sx: 1.05;
-      --emo-sy: 1.02;
+      --emo-sy: 1.04;
       --emo-y: -2px;
-      --smile-arc-opacity: 0.7;
-      --smile-arc-y: -22%;
       --cheek-opacity: 0.82;
       --cheek-scale: 1.14;
       --smile-scale-x: 1.08;
@@ -397,24 +390,6 @@
         box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1),
         background 560ms cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
-    }
-
-    /* Arco inferior simétrico y suave para sonrisa de ojos */
-    .eye::before {
-      content: "";
-      position: absolute;
-      left: -18%;
-      bottom: -82%;
-      width: 136%;
-      height: 92%;
-      border-radius: 50%;
-      background: var(--bg-center);
-      opacity: var(--smile-arc-opacity);
-      transform: translate3d(0, var(--smile-arc-y), 0);
-      transition:
-        transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
     }
 
     /* Pequeño brillo blanco tierno en la esquina superior de cada ojo */
