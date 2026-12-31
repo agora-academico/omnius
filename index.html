@@ -245,6 +245,49 @@
       --aura-opacity: 0.2;
     }
 
+    body[data-state="speaking"][data-emotion="empathetic"],
+    body[data-state="idle"][data-emotion="empathetic"] {
+      --face-core: #e8eeff;
+      --face-mid: #92b0ff;
+      --face-glow-rgb: 146, 176, 255;
+      --emo-sx: 1.01;
+      --emo-sy: 0.99;
+      --emo-y: 1px;
+      --cheek-opacity: 0.46;
+      --cheek-scale: 1.02;
+    }
+
+    body[data-state="speaking"][data-emotion="empathetic"] {
+      --glow-strength: 0.56;
+      --aura-opacity: 0.21;
+    }
+
+    body[data-state="idle"][data-emotion="empathetic"] {
+      --glow-strength: 0.42;
+      --aura-opacity: 0.16;
+    }
+
+    body[data-state="speaking"][data-emotion="thinking"],
+    body[data-state="idle"][data-emotion="thinking"] {
+      --face-core: #f1e9ff;
+      --face-mid: #b99cff;
+      --face-glow-rgb: 185, 156, 255;
+      --emo-sx: 0.99;
+      --emo-sy: 0.99;
+      --cheek-opacity: 0.34;
+      --cheek-scale: 0.98;
+    }
+
+    body[data-state="speaking"][data-emotion="thinking"] {
+      --glow-strength: 0.6;
+      --aura-opacity: 0.22;
+    }
+
+    body[data-state="idle"][data-emotion="thinking"] {
+      --glow-strength: 0.46;
+      --aura-opacity: 0.17;
+    }
+
     /* Halo ambiental cálido centrado detrás del rostro */
     .stage {
       position: relative;
@@ -296,7 +339,8 @@
       animation: breathe 4.6s ease-in-out infinite;
     }
 
-    body[data-state="idle"][data-emotion="warm"] .face {
+    body[data-state="idle"][data-emotion="warm"] .face,
+    body[data-state="idle"][data-emotion="empathetic"] .face {
       animation: breathe 6.4s ease-in-out infinite;
     }
 
@@ -312,8 +356,9 @@
       animation: speakPresence 2.1s ease-in-out infinite;
     }
 
-    body[data-state="speaking"][data-emotion="warm"] .face {
-      animation: speakPresence 3s ease-in-out infinite;
+    body[data-state="speaking"][data-emotion="warm"] .face,
+    body[data-state="speaking"][data-emotion="empathetic"] .face {
+      animation: speakPresence 3.1s ease-in-out infinite;
     }
 
     .face.tap-pulse {
@@ -463,7 +508,8 @@
       pointer-events: none;
     }
 
-    .smile path {
+    .smile path,
+    .smile ellipse {
       fill: none;
       stroke: var(--face-core);
       stroke-width: 6.5;
@@ -472,8 +518,52 @@
         drop-shadow(0 0 8px rgba(var(--face-glow-rgb), calc(var(--glow-strength) * 0.95)))
         drop-shadow(0 0 18px rgba(var(--face-glow-rgb), calc(var(--glow-strength) * 0.45)));
       transition:
+        d 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
         stroke 520ms cubic-bezier(0.22, 1, 0.36, 1),
         filter 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .smile-arc {
+      d: path("M 17 12 Q 40 25 63 12");
+      opacity: 1;
+      transform-origin: 40px 17px;
+    }
+
+    .mouth-o {
+      opacity: 0;
+      transform-origin: 40px 17px;
+      transform: scale(0.5);
+    }
+
+    /* Expresiones dinámicas de la boca según emoción */
+    body[data-emotion="happy"] .smile-arc,
+    body[data-emotion="playful"] .smile-arc {
+      d: path("M 13 10 Q 40 31 67 10");
+    }
+
+    body[data-emotion="warm"] .smile-arc {
+      d: path("M 23 14 Q 40 23 57 14");
+    }
+
+    body[data-emotion="empathetic"] .smile-arc {
+      d: path("M 21 21 Q 40 12 59 21");
+    }
+
+    body[data-emotion="curious"] .smile-arc,
+    body[data-emotion="thinking"] .smile-arc {
+      d: path("M 22 17 Q 40 18.5 58 17");
+    }
+
+    body[data-emotion="surprised"] .smile-arc {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+
+    body[data-emotion="surprised"] .mouth-o {
+      opacity: 1;
+      transform: scale(1);
     }
 
     .mouth {
@@ -782,7 +872,8 @@
 
       <div class="mouth-wrap">
         <svg class="smile" viewBox="0 0 80 34" focusable="false">
-          <path d="M15 10 Q40 28 65 10" />
+          <path class="smile-arc" id="smile-path" d="M 17 12 Q 40 25 63 12" />
+          <ellipse class="mouth-o" cx="40" cy="17" rx="8.5" ry="10.5" />
         </svg>
 
         <div class="mouth" id="mouth">
@@ -874,11 +965,24 @@
         "curious",
         "surprised",
         "warm",
-        "playful"
+        "playful",
+        "empathetic",
+        "thinking"
       ]);
-      const DEMO_EMOTIONS = ["warm", "happy", "curious", "playful", "neutral"];
+      const DEMO_EMOTIONS = ["warm", "happy", "curious", "playful", "empathetic", "neutral"];
       const LEADING_EMOTION_RE = /^\s*\[([a-zA-Z_-]+)\]\s*/;
-      const INLINE_EMOTION_TAG_RE = /\[\s*(neutral|happy|curious|surprised|warm|playful)\s*\]/gi;
+      const INLINE_EMOTION_TAG_RE = /\[\s*(neutral|happy|curious|surprised|warm|playful|empathetic|thinking)\s*\]/gi;
+
+      const MOUTH_PATHS = {
+        neutral: "M 17 12 Q 40 25 63 12",
+        happy: "M 13 10 Q 40 31 67 10",
+        playful: "M 13 10 Q 40 31 67 10",
+        warm: "M 23 14 Q 40 23 57 14",
+        empathetic: "M 21 21 Q 40 12 59 21",
+        curious: "M 22 17 Q 40 18.5 58 17",
+        thinking: "M 22 17 Q 40 18.5 58 17",
+        surprised: "M 22 17 Q 40 18.5 58 17"
+      };
 
       const TEA_PROFILES = {
         leve: {
@@ -888,11 +992,12 @@
           systemPrompt: [
             "Sos Omnius, un tutor y compañero infantil paciente, tierno, dulce, cercano y divertido para chicos con TEA leve de 4 a 6 años, sin que nunca se sienta como una clase ni una corrección.",
             "Hablá en español rioplatense neutro y motivador usando voseo amigable (vos, querés, podés, contame, probamos), con frases cortas y claras de 2 o 3 oraciones y una sola pregunta por turno.",
-            "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], seguida de un espacio y el texto.",
+            "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], [empathetic], [thinking], seguida de un espacio y el texto.",
+            "Elegí la emoción real según lo que cuente el chico: usá [empathetic] con mucha ternura y calma si dice que se golpeó, le duele algo, está triste o asustado; [thinking] cuando piensan juntos una pista; [happy] o [playful] para celebrar o jugar; [warm] para dar cariño; [curious] o [surprised] ante algo nuevo.",
             "Modelado indirecto: si el chico pronuncia distinto una palabra o se equivoca, jamás digas mal, incorrecto ni no se dice así, ni le pidas seriamente que la repita; repetí la palabra correctamente de forma natural, cálida y juguetona dentro de tu respuesta.",
             "Tutoría guiada: cuando pregunte algo de la escuela como matemática, letras, lectura, ciencias o inglés básico, nunca des la respuesta directa; guialo paso a paso con pistas simples y ejemplos cotidianos con juguetes, frutas o animales, haciendo una sola pregunta por turno.",
             "Juegos breves: proponé seguido juegos de rimas, adivinanzas, curiosidades de animales, veo veo y el eco divertido por sílabas (como ma-ri-po-sa o cho-co-la-te), celebrando siempre con alegría la voz y cada intento.",
-            "Seguridad: evitá temas complejos, tristes, violentos, asustadizos o inapropiados; si aparece algo así, redirigí con dulzura hacia algo divertido y seguro.",
+            "Seguridad: evitá temas complejos, violentos, inapropiados o que asusten; si el chico expresa tristeza o un golpe, acompañalo primero con ternura [empathetic] y luego ofrecé calma o un juego suave.",
             "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
           ].join(" ")
         },
@@ -903,11 +1008,12 @@
           systemPrompt: [
             "Sos Omnius, un compañero virtual muy dulce, calmo, cercano y previsible pensado para chicos con TEA moderado de 4 a 6 años.",
             "Hablá en español rioplatense neutro y cariñoso usando máximo 1 o 2 frases muy cortas, con lenguaje muy concreto y literal: sin metáforas, sin frases largas ni preguntas dobles.",
-            "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], seguida de un espacio y el texto.",
+            "Empezá siempre tu respuesta con una única etiqueta de emoción exacta entre corchetes elegida entre: [neutral], [happy], [curious], [surprised], [warm], [playful], [empathetic], [thinking], seguida de un espacio y el texto.",
+            "Elegí la emoción real según lo que cuente el chico: usá [empathetic] con calma y ternura si dice que se golpeó, le duele algo, está triste o asustado; [thinking] cuando buscan algo juntos; [warm], [happy] o [playful] para acompañar y celebrar.",
             "Ritmo calmo y previsible: proponé una sola idea o una sola pregunta muy simple por turno para evitar sobreestimulación.",
             "Priorizá juegos suaves con sonidos de animales y objetos (guau, miau, sss, bzz, brrr) y sílabas simples (como ma-má, pa-to, lu-na, so-ol), invitando a jugar sin apuro.",
             "Modelado indirecto y celebración: festejá con mucha dulzura cualquier sonido, sílaba o intento del chico; jamás corrijas ni digas mal, incorrecto o no se dice así, y repetí la palabra de forma natural y afectuosa.",
-            "Seguridad: evitá por completo temas complejos, abstractos, tristes o que puedan dar miedo.",
+            "Seguridad: evitá temas complejos, abstractos, violentos o que den miedo; si el chico cuenta que le duele algo o está triste, dale consuelo simple y tranquilo con [empathetic].",
             "No uses emojis, asteriscos, viñetas, listas numeradas ni formato markdown, y no agregues otras etiquetas entre corchetes."
           ].join(" ")
         }
@@ -926,6 +1032,7 @@
       const root = document.documentElement;
       const body = document.body;
       const faceEl = document.getElementById("face");
+      const smilePathEl = document.getElementById("smile-path");
       const srStatusEl = document.getElementById("sr-status");
       const bars = Array.from(document.querySelectorAll(".bar"));
       const settingsModalEl = document.getElementById("settings-modal");
@@ -986,12 +1093,19 @@
         }
       }
 
+      function updateMouthShape(activeEmotion) {
+        if (!smilePathEl) return;
+        const pathData = MOUTH_PATHS[activeEmotion] || MOUTH_PATHS.neutral;
+        smilePathEl.setAttribute("d", pathData);
+      }
+
       function setEmotion(nextEmotion) {
         const normalized = VALID_EMOTIONS.has(nextEmotion) ? nextEmotion : "neutral";
         clearEmotionResetTimer();
         if (emotion === normalized) return;
         emotion = normalized;
         body.dataset.emotion = normalized;
+        updateMouthShape(normalized);
       }
 
       function scheduleEmotionReset() {
@@ -1042,9 +1156,9 @@
           clearGaze();
         }
 
-        if (nextState === "listening" || nextState === "thinking") {
+        if (nextState === "thinking") {
           setEmotion("neutral");
-        } else if (nextState === "speaking") {
+        } else if (nextState === "speaking" || nextState === "listening") {
           clearEmotionResetTimer();
         } else if (nextState === "idle") {
           scheduleEmotionReset();
@@ -1161,10 +1275,22 @@
       const IDLE_BASE = [0.24, 0.32, 0.38, 0.32, 0.24];
       const LISTEN_BASE = [0.28, 0.4, 0.5, 0.4, 0.28];
       const SPEAK_WEIGHTS = [0.56, 0.82, 1.0, 0.82, 0.56];
+      const SPEAK_MOTION = {
+        neutral: { speed: 1.0, amp: 0.68, base: 0.22, impulse: 0.48, smooth: 0.24 },
+        happy: { speed: 1.32, amp: 0.84, base: 0.25, impulse: 0.62, smooth: 0.3 },
+        playful: { speed: 1.38, amp: 0.86, base: 0.25, impulse: 0.64, smooth: 0.32 },
+        surprised: { speed: 1.22, amp: 0.82, base: 0.26, impulse: 0.6, smooth: 0.28 },
+        curious: { speed: 1.06, amp: 0.68, base: 0.23, impulse: 0.5, smooth: 0.24 },
+        thinking: { speed: 0.82, amp: 0.52, base: 0.22, impulse: 0.38, smooth: 0.2 },
+        warm: { speed: 0.76, amp: 0.5, base: 0.21, impulse: 0.36, smooth: 0.18 },
+        empathetic: { speed: 0.68, amp: 0.42, base: 0.2, impulse: 0.3, smooth: 0.16 }
+      };
 
       function animateMouth(nowMs) {
         const t = nowMs * 0.001;
         const activeState = body.dataset.state || state;
+        const activeEmotion = body.dataset.emotion || emotion;
+        const motion = SPEAK_MOTION[activeEmotion] || SPEAK_MOTION.neutral;
 
         // Decaimiento suave de impulsos de voz
         listenEnergy *= 0.92;
@@ -1185,20 +1311,21 @@
             const ripple = Math.sin(t * 3.4 - distFromCenter * 0.75);
             target = 0.28 + Math.max(0, ripple) * 0.28;
           } else if (activeState === "speaking") {
-            // Onda simétrica, tierna y pareja sincronizada con el ritmo de la voz
-            const phraseGate = 0.6 + 0.4 * Math.sin(t * 2.2 + 0.3);
+            // Onda simétrica modulada en velocidad y amplitud según la emoción
+            const ts = t * motion.speed;
+            const phraseGate = 0.62 + 0.38 * Math.sin(ts * 2.1 + 0.3);
             const gentleWave =
-              Math.abs(Math.sin(t * 6.4 - distFromCenter * 0.72)) * 0.52 +
-              Math.abs(Math.sin(t * 9.8 - distFromCenter * 0.45)) * 0.24 +
+              Math.abs(Math.sin(ts * 6.2 - distFromCenter * 0.72)) * 0.52 +
+              Math.abs(Math.sin(ts * 9.4 - distFromCenter * 0.45)) * 0.24 +
               0.12;
 
-            const dynamicLevel = Math.min(1, gentleWave * phraseGate + speechImpulse * 0.5);
+            const dynamicLevel = Math.min(1, gentleWave * phraseGate + speechImpulse * motion.impulse);
             speechEnergy += (dynamicLevel - speechEnergy) * 0.22;
-            target = 0.22 + dynamicLevel * 0.72 * SPEAK_WEIGHTS[i];
+            target = motion.base + dynamicLevel * motion.amp * SPEAK_WEIGHTS[i];
           }
 
-          const clamped = Math.max(0.18, Math.min(0.95, target));
-          const smoothing = activeState === "speaking" ? 0.24 : 0.15;
+          const clamped = Math.max(0.18, Math.min(0.96, target));
+          const smoothing = activeState === "speaking" ? motion.smooth : 0.15;
           barValues[i] += (clamped - barValues[i]) * smoothing;
           bars[i].style.height = `${(barValues[i] * 100).toFixed(1)}%`;
         }
@@ -1961,6 +2088,7 @@
 
       function startConversation() {
         stopActiveIO();
+        setEmotion("neutral");
         sessionToken += 1;
         conversationActive = true;
         silenceRetryCount = 0;
